@@ -90,6 +90,7 @@ const verticalBars = Array.from({ length: 6 }, (_, i) => ({
 const plinkoMaps = {
   casino: {
     label: 'Casino Classic',
+    description: 'Obstacles en bois et deux gros boosters au milieu du plateau.',
     tone: 'green',
     pegs: [
       { x: WIDTH / 9, y: HEIGHT / 10 },
@@ -132,6 +133,7 @@ const plinkoMaps = {
   },
   vortex: {
     label: 'Vortex',
+    description: 'De longues ailettes latérales rabattent les pièces vers la spirale.',
     tone: 'blue',
     pegs: [
       { x: 250, y: 70, radius: 7 },
@@ -173,6 +175,58 @@ const plinkoMaps = {
       [{ x: 78, y: 150 }, { x: 0, y: 230 }, { x: 0, y: 72 }],
       [{ x: WIDTH - 78, y: 150 }, { x: WIDTH, y: 230 }, { x: WIDTH, y: 72 }]
     ]
+  },
+  forge: {
+    label: 'La Forge',
+    description: 'Quatre rampes en chicane et deux boosters décalés pour des rebonds rapides.',
+    tone: 'forge',
+    pegs: [
+      [60, 82], [163, 82], [270, 77], [368, 87], [445, 102],
+      [333, 150], [424, 213], [79, 241], [327, 252],
+      [52, 343], [181, 362], [282, 330], [420, 329],
+      [76, 432], [248, 417], [411, 470],
+      [151, 491], [288, 510], [64, 517], [358, 548]
+    ].map(([x, y]) => ({ x, y, radius: 7 })),
+    boosters: [
+      { x: 130, y: 287, radius: 32, boost: 1.22, maxHits: 10 },
+      { x: 352, y: 414, radius: 34, boost: 1.22, maxHits: 10 }
+    ],
+    bars: [
+      { x: 116, y: 151, w: 124, h: 14, angle: Math.PI / 5 },
+      { x: 360, y: 210, w: 112, h: 14, angle: -Math.PI / 5 },
+      { x: 188, y: 413, w: 90, h: 14, angle: Math.PI / 5 },
+      { x: 103, y: 539, w: 56, h: 12, angle: -Math.PI / 5 }
+    ],
+    diamond: { x: 252, y: 233, w: 48, h: 67 },
+    triangles: [
+      [{ x: 0, y: 184 }, { x: 42, y: 214 }, { x: 0, y: 248 }],
+      [{ x: 500, y: 365 }, { x: 449, y: 405 }, { x: 500, y: 451 }]
+    ]
+  },
+  prism: {
+    label: 'Prisme',
+    description: 'Un cristal central sépare les chutes en deux routes symétriques.',
+    tone: 'prism',
+    pegs: [
+      [55, 98], [145, 107], [250, 73], [355, 107], [445, 98],
+      [80, 180], [170, 163], [330, 163], [420, 180],
+      [52, 270], [160, 292], [340, 292], [448, 270],
+      [250, 352],
+      [65, 479], [178, 488], [250, 448], [322, 488], [435, 479],
+      [115, 546], [202, 527], [298, 527], [385, 546]
+    ].map(([x, y]) => ({ x, y, radius: 7 })),
+    boosters: [
+      { x: 98, y: 382, radius: 24, boost: 1.25, maxHits: 8 },
+      { x: 402, y: 382, radius: 24, boost: 1.25, maxHits: 8 }
+    ],
+    bars: [
+      { x: 122, y: 229, w: 77, h: 12, angle: -Math.PI / 4 },
+      { x: 378, y: 229, w: 77, h: 12, angle: Math.PI / 4 },
+      { x: 173, y: 420, w: 65, h: 12, angle: Math.PI / 5 },
+      { x: 327, y: 420, w: 65, h: 12, angle: -Math.PI / 5 }
+    ],
+    diamond: { x: 250, y: 223, w: 94, h: 116 },
+    triangles: []
   }
 };
 

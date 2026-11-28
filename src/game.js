@@ -159,6 +159,7 @@ function boosterFull(circle) {
   circle.hits = 0;
   circle.readyPulse = 70;
   pendingBoosterVolleys++;
+  if (recordMapBooster(activeMap)) renderMapMastery();
   advanceMission('boost2');
 }
 
@@ -281,28 +282,38 @@ function collideTriangle(ball, triangle, type) {
 }
 
 function collideDiamond(ball, shape, type) {
-  collideSegment(ball, { x: shape.x, y: shape.y - shape.h / 2 }, { x: shape.x + shape.w / 2, y: shape.y }, type);
-  collideSegment(ball, { x: shape.x + shape.w / 2, y: shape.y }, { x: shape.x, y: shape.y + shape.h / 2 }, type);
-  collideSegment(ball, { x: shape.x, y: shape.y + shape.h / 2 }, { x: shape.x - shape.w / 2, y: shape.y }, type);
-  collideSegment(ball, { x: shape.x - shape.w / 2, y: shape.y }, { x: shape.x, y: shape.y - shape.h / 2 }, type);
-}
-
-function preventDiamondTrap(ball, shape) {
   const dx = ball.x - shape.x;
   const dy = ball.y - shape.y;
-  const expandedW = shape.w / 2 + ball.radius * .9;
-  const expandedH = shape.h / 2 + ball.radius * .9;
-  const insideDiamond = Math.abs(dx) / expandedW + Math.abs(dy) / expandedH < 1;
-  const slow = Math.hypot(ball.vx, ball.vy) < .72;
+  const w = shape.w / 2;
+  const h = shape.h / 2;
+  const x = Math.abs(dx);
+  const y = Math.abs(dy);
+  if (x > w + ball.radius || y > h + ball.radius) return;
 
-  if (!insideDiamond || !slow) return;
+  // Project onto the nearest edge in the ball's quadrant. An interior hit needs
+  // the outward edge normal, not the normal pointing back into the crystal.
+  const lengthSquared = w * w + h * h;
+  const t = clamp((x * w - (y - h) * h) / lengthSquared, 0, 1);
+  const sx = dx < 0 ? -1 : 1;
+  const sy = dy < 0 ? -1 : 1;
+  const contactX = sx * t * w;
+  const contactY = sy * (1 - t) * h;
+  const distance = Math.hypot(dx - contactX, dy - contactY);
+  const inside = x / w + y / h < 1;
+  if (!inside && distance >= ball.radius) return;
 
-  const side = dx >= 0 ? 1 : -1;
-  ball.x += side * 3.5;
-  ball.y += 4;
-  ball.vx += side * .42;
-  ball.vy = Math.max(ball.vy, 1.15);
-  ball.gravityFactor = 1;
+  const useEdgeNormal = inside || distance < 1e-6;
+  const edgeLength = Math.sqrt(lengthSquared);
+  const nx = useEdgeNormal ? sx * h / edgeLength : (dx - contactX) / distance;
+  const ny = useEdgeNormal ? sy * w / edgeLength : (dy - contactY) / distance;
+  ball.x = shape.x + contactX + nx * (ball.radius + .02);
+  ball.y = shape.y + contactY + ny * (ball.radius + .02);
+  const dot = ball.vx * nx + ball.vy * ny;
+  if (dot < 0) {
+    ball.vx = (ball.vx - 2 * dot * nx) * friction;
+    ball.vy = (ball.vy - 2 * dot * ny) * friction;
+    playSound(type, Math.hypot(ball.vx, ball.vy) / 18);
+  }
 }
 
 function preventObstacleStall(ball) {
@@ -310,7 +321,7 @@ function preventObstacleStall(ball) {
   const speed = Math.hypot(ball.vx, ball.vy);
   const verticalProgress = ball.y - ball.lastY;
   const stalledVertically = verticalProgress < .08 && Math.abs(ball.vy) < .8;
-  const trapped = ball.y > 60 && ball.y < HEIGHT - 58 && (speed < .5 || (stalledVertically && movement < 1.05));
+  const trapped = !ball.scored && ball.y > 60 && ball.y < HEIGHT - ball.radius && (speed < .5 || (stalledVertically && movement < 1.05));
 
   ball.stallFrames = trapped ? ball.stallFrames + 1 : Math.max(0, ball.stallFrames - 4);
   ball.lastX = ball.x;
@@ -330,6 +341,7 @@ function preventObstacleStall(ball) {
 function scoreBall(ball) {
   ball.scored = true;
   const slot = clamp(Math.floor(ball.x / REWARD_SLOT_WIDTH), 0, REWARD_SLOT_COUNT - 1);
+  if (recordMapLanding(activeMap, slot)) renderMapMastery();
   const delta = activeScores()[slot];
   changeDiamonds(delta);
 
@@ -350,7 +362,7 @@ function scoreBall(ball) {
 }
 
 function update() {
-  if (paused || isDialogOpen()) return;
+  if (paused || isPlinkoInactive()) return;
 
   boosters.forEach(circle => {
     if (circle.scale > 1) {
@@ -405,7 +417,6 @@ function update() {
     bars.forEach(rect => collideRectRot(ball, rect, 'ramp'));
     verticalBars.forEach(rect => collideRectRot(ball, rect, 'divider'));
     collideDiamond(ball, diamond, 'emerald');
-    preventDiamondTrap(ball, diamond);
     triangles.forEach(triangle => collideTriangle(ball, triangle, 'triangle'));
     preventObstacleStall(ball);
 
@@ -422,22 +433,22 @@ function update() {
   launchBoosterVolley();
 }
 
-function draw() {
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+const boardTones = {
+  green: { start: '#0c504390', end: '#071c24b0', bumper: '#ffc980' },
+  blue: { start: '#275e8eb0', end: '#091d38a8', bumper: '#90d2ff' },
+  forge: { start: '#382a31', end: '#151d27', bumper: '#ff8b69', ramp: '#a54f49', peg: '#ffbd98', crystal: ['#f9cea2', '#e87761', '#a23038'] },
+  prism: { start: '#273b66', end: '#101b36', bumper: '#a6dfff', ramp: '#6699d3', peg: '#cfecff', crystal: ['#f5e9ff', '#a9afff', '#5477c7'] }
+};
 
+function drawBoardBackdrop(tone, palette) {
   ctx.save();
   const felt = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  if (currentMap().tone === 'blue') {
-    felt.addColorStop(0, 'rgba(19, 60, 86, .58)');
-    felt.addColorStop(1, 'rgba(13, 27, 47, .52)');
-  } else {
-    felt.addColorStop(0, 'rgba(14, 67, 55, .52)');
-    felt.addColorStop(1, 'rgba(6, 30, 27, .48)');
-  }
+  felt.addColorStop(0, palette.start);
+  felt.addColorStop(1, palette.end);
   ctx.fillStyle = felt;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  if (currentMap().tone === 'blue') {
+  if (tone === 'blue') {
     ctx.strokeStyle = 'rgba(139, 205, 255, .12)';
     ctx.lineWidth = 2;
     for (let radius = 70; radius < 320; radius += 44) {
@@ -445,15 +456,52 @@ function draw() {
       ctx.ellipse(WIDTH / 2, 310, radius * .82, radius, Math.PI / 9, 0, 2 * Math.PI);
       ctx.stroke();
     }
+  } else if (tone === 'forge' || tone === 'prism') {
+    ctx.strokeStyle = tone === 'forge' ? '#ffb57828' : '#b4c8ff24';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (tone === 'forge') {
+      for (let offset = -HEIGHT; offset < WIDTH; offset += 31) {
+        ctx.moveTo(offset, 0);
+        ctx.lineTo(offset + HEIGHT, HEIGHT);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#fa8d6338';
+      for (let y = 32; y < HEIGHT; y += 18) {
+        ctx.fillRect(8, y, 4, 9);
+        ctx.fillRect(WIDTH - 12, y, 4, 9);
+      }
+    } else {
+      for (let offset = 0; offset <= 156; offset += 26) {
+        ctx.moveTo(WIDTH / 2, 12 + offset);
+        ctx.lineTo(18 + offset, HEIGHT / 2);
+        ctx.lineTo(WIDTH / 2, HEIGHT - 12 - offset);
+        ctx.lineTo(WIDTH - 18 - offset, HEIGHT / 2);
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
   }
   ctx.restore();
+}
 
-  ctx.fillStyle = patterns.wood || '#6c5640';
+function draw() {
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  const tone = currentMap().tone;
+  const palette = boardTones[tone];
+  drawBoardBackdrop(tone, palette);
+
+  const rampFill = palette.ramp || patterns.wood || '#6c5640';
+  ctx.fillStyle = rampFill;
   bars.forEach(rect => {
     ctx.save();
     ctx.translate(rect.x, rect.y);
     ctx.rotate(rect.angle);
     ctx.fillRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h);
+    if (palette.ramp) {
+      ctx.fillStyle = palette.bumper;
+      ctx.fillRect(-rect.w / 2 + 2, -rect.h / 2 + 1, rect.w - 4, 2);
+    }
     ctx.restore();
   });
 
@@ -465,11 +513,27 @@ function draw() {
   ctx.lineTo(0, diamond.h / 2);
   ctx.lineTo(-diamond.w / 2, 0);
   ctx.closePath();
-  ctx.fillStyle = patterns.emerald || '#9bd3e6';
+  ctx.fillStyle = palette.crystal?.[1] || patterns.emerald || '#9bd3e6';
   ctx.fill();
+  if (palette.crystal) {
+    ctx.beginPath();
+    ctx.moveTo(0, -diamond.h / 2);
+    ctx.lineTo(-diamond.w / 2, 0);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fillStyle = palette.crystal[0];
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(diamond.w / 2, 0);
+    ctx.lineTo(0, diamond.h / 2);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fillStyle = palette.crystal[2];
+    ctx.fill();
+  }
   ctx.restore();
 
-  ctx.fillStyle = patterns.wood || '#5d4935';
+  ctx.fillStyle = rampFill;
   triangles.forEach(triangle => {
     ctx.beginPath();
     ctx.moveTo(triangle[0].x, triangle[0].y);
@@ -479,7 +543,7 @@ function draw() {
     ctx.fill();
   });
 
-  ctx.fillStyle = patterns.peg || '#d5d5d5';
+  ctx.fillStyle = palette.peg || patterns.peg || '#d5d5d5';
   pegs.forEach(peg => {
     ctx.beginPath();
     ctx.arc(peg.x, peg.y, peg.radius, 0, 2 * Math.PI);
@@ -487,7 +551,7 @@ function draw() {
   });
 
   verticalBars.forEach(rect => {
-    ctx.fillStyle = patterns.wood || '#6c5640';
+    ctx.fillStyle = rampFill;
     ctx.fillRect(rect.x - rect.w / 2, rect.y - rect.h / 2, rect.w, rect.h);
   });
 
@@ -502,7 +566,7 @@ function draw() {
     const progress = circle.hits / circle.maxHits;
     if (progress > 0) {
       ctx.lineWidth = 9;
-      ctx.strokeStyle = '#f2c65f';
+      ctx.strokeStyle = palette.bumper;
       ctx.beginPath();
       ctx.arc(circle.x, circle.y, radius - 8, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * progress);
       ctx.stroke();
@@ -551,7 +615,7 @@ function draw() {
 function dropBall(index = selectedEntry, options = {}) {
   const freeDrop = Boolean(options.free);
   const ballLimit = freeDrop ? MAX_BALLS + LAUNCH_POSITIONS.length : MAX_BALLS;
-  if (paused || isDialogOpen() || (!freeDrop && coins <= 0) || balls.length >= ballLimit) return false;
+  if (paused || isPlinkoInactive() || (!freeDrop && coins <= 0) || balls.length >= ballLimit) return false;
 
   const entryIndex = clamp(index, 0, LAUNCH_POSITIONS.length - 1);
   if (!freeDrop) {

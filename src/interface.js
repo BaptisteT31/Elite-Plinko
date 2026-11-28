@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+const plinkoView = byId('plinko-view');
 const settingsDialog = byId('settings-dialog');
 const shopDialog = byId('shop-dialog');
 const settingsForm = byId('settings-form');
@@ -133,14 +134,32 @@ function modeLabel(mode) {
   return mode[0].toUpperCase() + mode.slice(1);
 }
 
+function renderMapMastery() {
+  const { visited, boosted, center } = mapMastery(activeMap);
+  const goals = [
+    ['Toucher la case centrale', center ? '✓' : '0 / 1', center],
+    ['Remplir un booster', boosted ? '✓' : '0 / 1', boosted],
+    ['Explorer les cases', `${visited} / ${REWARD_SLOT_COUNT}`, visited === REWARD_SLOT_COUNT]
+  ];
+  byId('mastery-list').replaceChildren(...goals.map(([label, value, complete]) => {
+    const item = element('li', complete ? 'mission-item is-complete' : 'mission-item');
+    const line = element('div');
+    line.append(element('strong', '', label), element('span', '', value));
+    item.append(line);
+    return item;
+  }));
+}
+
 function renderBoardHeading() {
   byId('map-name').textContent = currentMap().label;
   byId('game-variant').textContent = `${modeLabel(activeMode)} · ${currentModifier().label}`;
+  byId('board-frame').dataset.map = activeMap;
+  renderMapMastery();
   renderRewards();
 }
 
-function isDialogOpen() {
-  return settingsDialog.open || shopDialog.open;
+function isPlinkoInactive() {
+  return plinkoView.hidden || settingsDialog.open || shopDialog.open;
 }
 
 function makeSettingsOptions(name, options) {
@@ -168,6 +187,7 @@ function settingsChanged() {
 function renderSettingsNote() {
   const modifier = runModifiers[settingsForm.elements.modifier.value];
   byId('modifier-description').textContent = modifier.description;
+  byId('map-description').textContent = plinkoMaps[settingsForm.elements.map.value].description;
   const changed = settingsChanged();
   const note = byId('settings-note');
   note.hidden = !changed;
@@ -256,7 +276,7 @@ function buyBonus(type) {
   renderWallet();
 }
 
-byId('open-settings').addEventListener('click', () => {
+function openSettings() {
   const fields = settingsForm.elements;
   fields.map.value = activeMap;
   fields.mode.value = activeMode;
@@ -265,6 +285,12 @@ byId('open-settings').addEventListener('click', () => {
   askResetButton.setAttribute('aria-expanded', 'false');
   renderSettingsNote();
   settingsDialog.showModal();
+}
+
+byId('open-settings').addEventListener('click', openSettings);
+byId('choose-map').addEventListener('click', () => {
+  openSettings();
+  byId('map-options').querySelector(':checked').focus();
 });
 
 byId('open-shop').addEventListener('click', () => {
@@ -312,7 +338,7 @@ autoButton.addEventListener('click', () => {
   renderLaunchControls();
 });
 document.addEventListener('keydown', event => {
-  if (isDialogOpen() || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (isPlinkoInactive() || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target.closest?.('input, select, textarea, [contenteditable]')) return;
   if (/^[1-5]$/.test(event.key)) dropBall(Number(event.key) - 1);
   else if (event.key === ' ' && !event.target.closest?.('button, summary, a')) {
@@ -336,12 +362,14 @@ setInterval(() => {
 }, 1000);
 
 setInterval(() => {
-  if (autoDrop && !paused && !isDialogOpen()) dropBall();
+  if (autoDrop && !paused && !isPlinkoInactive()) dropBall();
 }, 700);
 
 function loop() {
-  update();
-  draw();
+  if (!plinkoView.hidden) {
+    update();
+    draw();
+  }
   requestAnimationFrame(loop);
 }
 

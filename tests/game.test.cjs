@@ -7,23 +7,24 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-function game() {
+function game(storage = new Map()) {
   const sandbox = vm.createContext({
     document: { getElementById: () => ({ getContext: () => ({}) }) },
     Image: class {},
-    localStorage: { getItem: () => null, setItem: () => {} },
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     renderWallet() {},
     renderLaunchControls() {},
     renderMissions() {},
+    renderMapMastery() {},
     showDiamondChange() {},
     showBoardNotice() {},
     flashReward() {},
     playSound() {},
     unlockAudio() {},
-    isDialogOpen: () => false
+    isPlinkoInactive: () => false
   });
 
-  for (const script of ['src/game-config.js', 'src/game.js']) {
+  for (const script of ['src/game-config.js', 'src/records.js', 'src/game.js']) {
     vm.runInContext(read(script), sandbox, { filename: script });
   }
   const run = code => vm.runInContext(code, sandbox);
@@ -54,7 +55,7 @@ test('a full board postpones a booster volley without losing any entries', () =>
 
 test('all modes, modifiers and maps keep seven slots with both gains and losses', () => {
   const run = game();
-  for (const map of ['casino', 'vortex']) {
+  for (const map of run('Object.keys(plinkoMaps)')) {
     for (const mode of ['classic', 'elite', 'jackpot']) {
       for (const modifier of ['stable', 'turbo', 'highRoller']) {
         run(`activeMap = '${map}'; activeMode = '${mode}'; activeModifier = '${modifier}'; loadMapLayout(); resetSession()`);
@@ -64,6 +65,61 @@ test('all modes, modifiers and maps keep seven slots with both gains and losses'
       }
     }
   }
+});
+
+test('the new layouts score from every entry without trapping pieces', () => {
+  const run = game();
+  for (const map of ['forge', 'prism']) {
+    for (const modifier of ['stable', 'turbo', 'highRoller']) {
+      const result = run(`
+        (() => {
+          activeMap = '${map}';
+          activeModifier = '${modifier}';
+          const reached = new Set();
+          for (let entry = 0; entry < LAUNCH_POSITIONS.length; entry++) {
+            for (let seed = 1; seed <= 32; seed++) {
+              let state = seed * 349;
+              Math.random = () => {
+                state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+                return state / 4294967296;
+              };
+              loadMapLayout();
+              resetSession();
+              dropBall(entry);
+              const ball = balls[0];
+              let frames = 0;
+              while (ball.alive && frames < 1200) {
+                pendingBoosterVolleys = 0;
+                update();
+                frames++;
+              }
+              if (!ball.scored || ball.alive) {
+                throw Error([activeMap, activeModifier, entry + 1, seed, JSON.stringify(ball)].join(' / '));
+              }
+              reached.add(clamp(Math.floor(ball.x / REWARD_SLOT_WIDTH), 0, REWARD_SLOT_COUNT - 1));
+            }
+          }
+          return reached.size;
+        })()
+      `);
+      assert.ok(result >= 5, `${map} / ${modifier}: only ${result} distinct slots`);
+    }
+    assert.equal(run(`mapMastery('${map}').visited`), 7, `${map}: all mastery slots should be reachable`);
+  }
+});
+
+test('map mastery and each arcade best survive reload without overwriting higher scores', () => {
+  const storage = new Map();
+  const run = game(storage);
+  run("recordMapLanding('forge', 3); recordMapLanding('forge', 3); recordMapBooster('prism')");
+  assert.equal(run("recordArcadeScore('tempo', 380)"), true);
+  assert.equal(run("recordArcadeScore('tempo', 240)"), false);
+  assert.equal(run("recordArcadeScore('memory', 4)"), true);
+  const afterReload = game(storage);
+  assert.equal(afterReload("JSON.stringify(mapMastery('forge'))"), '{"visited":1,"boosted":false,"center":true}');
+  assert.equal(afterReload("mapMastery('prism').boosted"), true);
+  assert.equal(afterReload("arcadeRecord('tempo')"), 380);
+  assert.equal(afterReload("arcadeRecord('memory')"), 4);
 });
 
 test('reset clears session upgrades and missions but preserves the best balance', () => {
@@ -77,7 +133,7 @@ test('reset clears session upgrades and missions but preserves the best balance'
 });
 
 test('the page, stylesheet and scripts only reference existing local resources', () => {
-  for (const file of ['index.html', 'Elite-Plinko.html', 'src/styles.css', 'src/game-config.js', 'src/game.js']) {
+  for (const file of ['index.html', 'Elite-Plinko.html', 'src/styles.css', 'src/arcade.css', 'src/game-config.js', 'src/game.js']) {
     const source = read(file);
     const patterns = file.endsWith('.css')
       ? [/url\("([^"]+)"\)/g]
