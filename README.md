@@ -21,7 +21,7 @@ Les réglages réunissent le plateau, le risque, le modificateur et le son. Appl
 - **Fusion** : combiner les groupes de tuiles identiques sur une grille 4 × 4. La gravité fait tomber les tuiles et remplit la grille. La partie s'arrête après 24 coups ou lorsqu'il n'y a plus de fusion possible.
 - **Échappée** : viser la voie libre de chaque portique. La vitesse augmente ; les **flèches**, les touches **1 à 3** et les boutons changent de voie.
 - **Voltige** : les pièces font remonter l'avion ; les bombes l'entraînent vers le sol. Cliquer ou utiliser la **flèche bas** pour piquer.
-- **Fouilles** : ouvrir des cases en 28 coups. La pelle travaille la terre, la pioche la roche et l'obsidienne, et la chauffe la glace.
+- **Fouilles** : dégager quatre trésors enfouis sur plusieurs cases d'une paroi de 10 × 7. La pioche enlève une couche sur une case (−1 de stabilité), le marteau frappe en croix (−3). Un trésor est récupéré quand toute son empreinte est dégagée ; à zéro, la paroi s'effondre.
 - **Roulette et Dés** : parier avec des jetons fictifs séparés, sans aucun achat. Les probabilités et les retours, mise incluse, sont affichés sur les paris.
 
 Les objectifs de maîtrise de chaque plateau et les records d'arcade sont enregistrés dans le navigateur. L'arcade utilise son propre score : elle ne coûte ni pièce ni diamant.

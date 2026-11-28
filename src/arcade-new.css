@@ -50,33 +50,107 @@
 .flight-coin path { fill: none; stroke: #c57132; stroke-width: 2; }
 .flight-bomb circle { fill: #552d42; stroke: #ff9b91; stroke-width: 2; }
 .flight-bomb path { fill: none; stroke: #ffc089; stroke-width: 2; }
-.dig-deck { --deck-accent: #eec78b; --deck-line: #946d51; }
-.dig-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px; }
-.dig-site { display: grid; place-items: center; padding: 12px; border-block: 1px solid #906950; background: linear-gradient(#201317bb,#211419c9), url("../assets/images/material-walnut.webp") center / 270px #30252a; }
-.dig-grid { display: grid; grid-template: repeat(5,1fr) / repeat(5,1fr); width: min(100%,325px); aspect-ratio: 1; gap: 5px; }
-.dig-tile {
-  --material: #452c2b;
-  --grain: none;
+.dig-deck { --deck-accent: #f6d38b; --deck-line: #9c784b; }
+.dig-site {
   display: grid;
-  place-items: center;
-  min-width: 0;
-  padding: 0;
-  background: linear-gradient(145deg,#ffffff18,#14111b58), var(--grain) center / cover var(--material);
-  border: 1px solid #d2c2a762;
-  border-bottom-color: #17141d;
-  border-radius: 4px;
-  box-shadow: inset 0 1px 0 #fff3, inset 0 -3px 0 #07081467, 0 2px 2px #0007;
-  color: #fff3db;
+  gap: 9px;
+  padding: 10px clamp(8px, 3%, 24px) 14px;
+  border-block: 1px solid #906950;
+  background: linear-gradient(#291e1aa9,#281b19d0), url("../assets/images/material-walnut.webp") center / 220px #442b20;
 }
-.dig-mark { display: grid; place-items: center; min-width: 20px; min-height: 20px; padding: 1px 4px; border-radius: 5px; background: #10171bdb; font: 800 .77rem ui-monospace, monospace; }
-.dig-tile[data-material="earth"] { --material: #855135; --grain: url("../assets/images/material-earth.webp"); }
-.dig-tile[data-material="rock"] { --material: #586573; --grain: url("../assets/images/material-granite.webp"); }
-.dig-tile[data-material="ice"] { --material: #287da2; --grain: url("../assets/images/material-ice.webp"); }
-.dig-tile[data-material="glass"] { --material: #473662; --grain: url("../assets/images/material-obsidian.webp"); }
-.dig-tile[data-material="open"] { background: radial-gradient(ellipse,#35241f,#140f16); color: #a88569; box-shadow: inset 0 2px 8px #000b; }
-.dig-tile[data-treasure="true"] { background: radial-gradient(ellipse,#654527,#1b1015); border-color: #c78e58; color: #ffe298; }
-.dig-tile[data-treasure="true"] .dig-mark { background: transparent; font-size: 1.18rem; filter: drop-shadow(0 1px 3px #ffb64f70); }
-.dig-tile:not([data-damage="0"]):not([data-material="open"]) { box-shadow: inset 0 0 13px #000b; }
+.dig-stability {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 2ch;
+  align-items: center;
+  gap: 8px;
+  color: #ffe0a5;
+  font-size: .75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dig-crack {
+  display: grid;
+  grid-template: 22px / 1fr;
+  background: #422d22;
+  border: 1px solid #c79358;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px #1b100cbc;
+}
+.dig-crack progress, .dig-crack svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+.dig-crack progress { opacity: .15; accent-color: #ffcd79; }
+.dig-crack svg { clip-path: inset(0 calc(100% - var(--dig-crack,0%)) 0 0); transition: clip-path .22s ease-out; }
+.dig-crack path { fill: none; stroke: #1e1313; stroke-width: 5; filter: drop-shadow(0 1px 1px #ffc88e); }
+.dig-deck[data-critical="true"] .dig-stability { color: #ff9c77; }
+.dig-deck[data-critical="true"] .dig-crack { border-color: #f18b63; }
+.dig-layout { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 9px; width: min(100%, 620px); margin-inline: auto; }
+.dig-wall {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 10 / 7;
+  border: 3px solid #b8874f;
+  box-shadow: 0 0 0 1px #29160e, 0 4px 9px #0009;
+  background: linear-gradient(#2c171aaa,#1c1017a6), url("../assets/images/material-earth.webp") center / 190px #34231f;
+}
+.dig-grid, .dig-relics {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(7, minmax(0,1fr)) / repeat(10, minmax(0,1fr));
+}
+.dig-relics { pointer-events: none; }
+.dig-relic {
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #09050b);
+}
+.dig-relic.is-recovered { filter: drop-shadow(0 0 5px #ffdc78); animation: dig-recovered .55s ease-out; }
+.dig-cell {
+  --stratum: #574333;
+  --sediment: url("../assets/images/material-earth.webp");
+  --wash: #e0af7047;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background:
+    linear-gradient(135deg,var(--wash),#0002),
+    var(--sediment) var(--offset-x) var(--offset-y) / 190px var(--stratum);
+  box-shadow: inset 1px 1px 0 #f5d3a425, inset -1px -1px 0 #1b101847;
+  touch-action: manipulation;
+}
+.dig-cell[data-depth="0"] { background: transparent; box-shadow: none; }
+.dig-cell[data-depth="1"] { --wash: #a45f284b; }
+.dig-cell[data-depth="2"] { --wash: #f1c68953; }
+.dig-cell:is([data-depth="3"],[data-depth="4"]) { --sediment: url("../assets/images/material-granite.webp"); --wash: #dec99e42; }
+.dig-cell[data-depth="5"] { --sediment: url("../assets/images/material-granite.webp"); --wash: #17212e6e; }
+.dig-cell.is-aimed { outline: 1px solid #ffe4aaac; outline-offset: -3px; }
+.dig-cell:focus-visible { outline: 2px solid #ffde8e; outline-offset: -3px; }
+.dig-cell.is-hit { animation: dig-hit .23s ease-out; }
+.dig-tools { display: grid; gap: 7px; }
+.dig-tools .quiet-button {
+  width: 72px;
+  flex-direction: column;
+  gap: 3px;
+  padding-inline: 5px;
+  background: #2f2728;
+  border-color: #8f6d50;
+  color: #f4d8ac;
+  font-size: .75rem;
+}
+.dig-tools svg { width: 22px; height: 22px; fill: currentColor; }
+.dig-tools [data-tool="pick"][aria-pressed="true"] { color: #dcf4ff; border-color: #97cbe2; background: #254657; }
+.dig-tools [data-tool="hammer"][aria-pressed="true"] { color: #ffe7ca; border-color: #e6a577; background: #704735; }
+@keyframes dig-hit { 28% { filter: brightness(1.42); } }
+@keyframes dig-recovered { 40% { filter: drop-shadow(0 0 12px #fff0a1) brightness(1.25); } }
+@media (max-width: 560px) {
+  .dig-layout { grid-template-columns: minmax(0,1fr); }
+  .dig-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dig-tools .quiet-button { width: auto; flex-direction: row; min-height: 42px; }
+  .dig-site { gap: 7px; }
+}
 .board-frame[data-map="pyramid"] { --board-accent: #83dbed; }
 .board-frame[data-map="pyramid"] .board-surface { background: #164435 url("../assets/images/material-felt.webp") center / 155px repeat; }
 .board-frame[data-map="pyramid"] .reward-slots li { font-size: .65rem; }
