@@ -115,11 +115,18 @@ test('map mastery and each arcade best survive reload without overwriting higher
   assert.equal(run("recordArcadeScore('tempo', 380)"), true);
   assert.equal(run("recordArcadeScore('tempo', 240)"), false);
   assert.equal(run("recordArcadeScore('memory', 4)"), true);
+  assert.equal(run("recordArcadeScore('tower', 12)"), true);
+  assert.equal(run("recordArcadeScore('fusion', 660)"), true);
+  assert.equal(run("recordArcadeScore('escape', 9)"), true);
+  assert.equal(run("recordArcadeScore('unknown', 1)"), false);
   const afterReload = game(storage);
   assert.equal(afterReload("JSON.stringify(mapMastery('forge'))"), '{"visited":1,"boosted":false,"center":true}');
   assert.equal(afterReload("mapMastery('prism').boosted"), true);
   assert.equal(afterReload("arcadeRecord('tempo')"), 380);
   assert.equal(afterReload("arcadeRecord('memory')"), 4);
+  assert.equal(afterReload("arcadeRecord('tower')"), 12);
+  assert.equal(afterReload("arcadeRecord('fusion')"), 660);
+  assert.equal(afterReload("arcadeRecord('escape')"), 9);
 });
 
 test('reset clears session upgrades and missions but preserves the best balance', () => {

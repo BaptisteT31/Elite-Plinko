@@ -16,6 +16,9 @@ Les réglages réunissent le plateau, le risque, le modificateur et le son. Appl
 - **Prisme** : un grand cristal central et deux routes symétriques.
 - **Tempo** : six tirs de précision. Le curseur accélère et la cible rétrécit.
 - **Mémo** : reproduire une séquence de touches de plus en plus longue. Les touches **1 à 4** fonctionnent aussi au clavier.
+- **Tour** : poser les étages lorsque les blocs sont alignés. Chaque dépassement est découpé ; une pose parfaite conserve la largeur. Cliquer sur la scène ou appuyer sur **Espace** pour poser.
+- **Fusion** : combiner les groupes de tuiles identiques sur une grille 4 × 4. La gravité fait tomber les tuiles et remplit la grille. La partie s'arrête après 24 coups ou lorsqu'il n'y a plus de fusion possible.
+- **Échappée** : viser la voie libre de chaque portique. La vitesse augmente ; les **flèches**, les touches **1 à 3** et les boutons changent de voie.
 
 Les objectifs de maîtrise de chaque plateau et les records d'arcade sont enregistrés dans le navigateur. L'arcade utilise son propre score : elle ne coûte ni pièce ni diamant.
 
@@ -29,14 +32,15 @@ Les objectifs de maîtrise de chaque plateau et les records d'arcade sont enregi
 | `src/game.js` | État de la partie, collisions, rendu du plateau et boosters |
 | `src/interface.js` | Commandes, réglages, boutique et affichage |
 | `src/audio.js` | Musique, volume et sons d'impact |
-| `src/arcade.js`, `src/arcade.css` | Mini-jeux et salle d'arcade |
+| `src/arcade.js`, `src/arcade.css` | Salle d'arcade, Tempo et Mémo |
+| `src/arcade-rules.js`, `src/arcade-extra.js` | Règles et commandes de Tour, Fusion et Échappée |
 | `src/records.js` | Records d'arcade et maîtrise des plateaux |
 | `assets/images/`, `assets/audio/` | Ressources utilisées par le jeu |
-| `tests/game.test.cjs` | Tests de régression du jeu |
+| `tests/` | Tests de régression du Plinko et de l'arcade |
 
 Les essais et l'ancien prototype restent dans `local-archive/` sur la machine d'origine. Ce dossier n'est pas publié.
 
-Lancer les tests avec `node --test tests/game.test.cjs` (Node.js 18+).
+Lancer les tests avec `node --test` (Node.js 18+).
 
 ## Pistes pour la suite
 

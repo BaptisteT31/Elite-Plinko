@@ -18,7 +18,34 @@
   color: var(--muted);
 }
 .arcade-heading h2 { font-size: 2.35rem; line-height: 1.08; margin-top: 4px; }
-.arcade-picker { display: flex; gap: 6px; }
+.arcade-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.game-select {
+  --game-accent: var(--coral);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #142429;
+  font-weight: 700;
+  font-size: .85rem;
+}
+.game-select span { color: var(--muted); font: .7rem ui-monospace, Consolas, monospace; }
+#select-memory { --game-accent: #9be5fc; }
+#select-tower { --game-accent: #c9b8ff; }
+#select-fusion { --game-accent: #ffd183; }
+#select-escape { --game-accent: #74f5d6; }
+.game-select:hover { background: #22373f; }
+.game-select[aria-pressed="true"] { border-color: var(--game-accent); color: var(--game-accent); background: #263941; }
+.game-select[aria-pressed="true"] span { color: inherit; }
 .arcade-deck {
   --deck-accent: var(--coral);
   --deck-line: #694f52;
@@ -30,6 +57,9 @@
   box-shadow: 0 14px 36px #0006;
 }
 .memory-deck { --deck-accent: var(--mint); --deck-line: #39665f; }
+.tower-deck { --deck-accent: #c9b8ff; --deck-line: #665b91; }
+.fusion-deck { --deck-accent: #ffd183; --deck-line: #846543; }
+.escape-deck { --deck-accent: #74f5d6; --deck-line: #41746f; }
 .deck-header, .deck-footer {
   display: flex;
   align-items: center;
@@ -134,10 +164,87 @@
 .deck-footer p { color: #cadbdd; font-size: .88rem; }
 .deck-footer button { background: var(--deck-accent); border-color: var(--deck-accent); color: #0b151a; flex: none; min-width: 120px; }
 .deck-footer button:hover:not(:disabled) { filter: brightness(1.12); background: var(--deck-accent); }
+
+.tower-field, .fusion-field, .escape-field { border-block: 1px solid var(--deck-line); }
+.tower-field {
+  background: repeating-linear-gradient(130deg, #2b2a44 0 1px, transparent 1px 18px), #191c34;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tower-field svg, .escape-field svg {
+  display: block;
+  width: min(100%, 560px);
+  margin: auto;
+  height: auto;
+}
+.fusion-field {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: repeating-linear-gradient(135deg, #624a332a 0 1px, transparent 1px 14px), #272424;
+}
+.fusion-grid {
+  width: min(100%, 350px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.fusion-tile {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid hsl(var(--tile-hue) 49% 44%);
+  border-radius: 6px;
+  background: linear-gradient(150deg, hsl(var(--tile-hue) 42% 28%), hsl(var(--tile-hue) 40% 19%));
+  color: hsl(var(--tile-hue) 88% 89%);
+  font: 800 1.35rem ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--tile-font, 1.35rem);
+  touch-action: manipulation;
+}
+.fusion-tile[aria-disabled="true"] { cursor: default; }
+.fusion-tile[data-mergeable="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 38% 6px;
+  height: 2px;
+  background: currentColor;
+  opacity: .58;
+}
+.fusion-tile.is-linked { border-color: currentColor; filter: brightness(1.22); }
+.fusion-tile.is-new { animation: tile-pulse .35s ease-out; }
+@keyframes tile-pulse { 35% { filter: brightness(1.55); } }
+.escape-field {
+  background: repeating-linear-gradient(135deg, #1f3638 0 1px, transparent 1px 18px), #13262c;
+}
+#escape-gate [data-gate] rect:first-child { fill: #743e4b; stroke: #ff9d89; }
+.escape-lanes {
+  width: min(100%, 374px);
+  margin: 0 auto;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.escape-lanes button {
+  min-height: 42px;
+  padding: 4px 6px;
+  background: #172b34;
+  border-radius: 4px;
+  border: 1px solid #49686d;
+  font-size: .79rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.escape-lanes button[aria-pressed="true"] { color: #8bffdf; border-color: #74f5d6; background: #234044; }
 @media (max-width: 600px) {
   .arcade-layout { padding: 16px 12px 24px; }
   .arcade-heading h2 { font-size: 1.7rem; }
-  .arcade-picker button { padding-inline: 8px; font-size: .775rem; }
+  .arcade-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .game-select { grid-column: span 2; min-height: 40px; padding-inline: 6px; justify-content: center; font-size: .775rem; }
+  .game-select:nth-child(n + 4) { grid-column: span 3; }
   .deck-header, .deck-footer { padding: 12px; }
   .deck-header h3 { font-size: 1.15rem; }
   .arcade-stats div { padding-inline: 7px; }

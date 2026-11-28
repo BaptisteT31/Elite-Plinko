@@ -1,4 +1,5 @@
 const RECORDS_KEY = 'elitePlinkoRecordsV1';
+const ARCADE_GAME_IDS = ['tempo', 'memory', 'tower', 'fusion', 'escape'];
 const gameRecords = readGameRecords();
 
 function readGameRecords() {
@@ -11,7 +12,10 @@ function readGameRecords() {
     const record = saved?.maps?.[id];
     return [id, { slots: (record?.slots | 0) & mask, boosted: record?.boosted === true }];
   }));
-  const arcade = Object.fromEntries(['tempo', 'memory'].map(id => [id, Math.max(0, Number(saved?.arcade?.[id]) | 0)]));
+  const arcade = Object.fromEntries(ARCADE_GAME_IDS.map(id => {
+    const score = saved?.arcade?.[id];
+    return [id, Number.isSafeInteger(score) && score >= 0 ? score : 0];
+  }));
   return { maps, arcade };
 }
 
@@ -51,7 +55,7 @@ function arcadeRecord(id) {
 }
 
 function recordArcadeScore(id, score) {
-  if (score <= gameRecords.arcade[id]) return false;
+  if (!Object.hasOwn(gameRecords.arcade, id) || !Number.isSafeInteger(score) || score <= gameRecords.arcade[id]) return false;
   gameRecords.arcade[id] = score;
   saveGameRecords();
   return true;

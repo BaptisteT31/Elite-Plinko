@@ -1,6 +1,5 @@
 (() => {
   const view = byId('arcade-view');
-  const tempoView = byId('tempo-game');
   const memoryView = byId('memory-game');
   const tempoAction = byId('tempo-action');
   const memoryAction = byId('memory-action');
@@ -34,20 +33,18 @@
       autoDrop = false;
       renderLaunchControls();
     } else {
-      resetTempo();
-      resetMemory();
+      games[selectedGame].reset();
     }
   }
 
   function selectGame(id) {
     if (id === selectedGame) return;
-    resetTempo();
-    resetMemory();
+    games[selectedGame].reset();
     selectedGame = id;
-    tempoView.hidden = id !== 'tempo';
-    memoryView.hidden = id !== 'memory';
-    byId('select-tempo').setAttribute('aria-pressed', String(id === 'tempo'));
-    byId('select-memory').setAttribute('aria-pressed', String(id === 'memory'));
+    for (const gameId of ARCADE_GAME_IDS) {
+      byId(`${gameId}-game`).hidden = gameId !== id;
+      byId(`select-${gameId}`).setAttribute('aria-pressed', String(gameId === id));
+    }
   }
 
   function drawTempoTarget(index) {
@@ -194,8 +191,14 @@
 
   byId('show-plinko').addEventListener('click', () => selectView(false));
   byId('show-arcade').addEventListener('click', () => selectView(true));
-  byId('select-tempo').addEventListener('click', () => selectGame('tempo'));
-  byId('select-memory').addEventListener('click', () => selectGame('memory'));
+  const games = {
+    tempo: { reset: resetTempo },
+    memory: { reset: resetMemory },
+    tower: createTowerGame(),
+    fusion: createFusionGame(),
+    escape: createEscapeGame()
+  };
+  for (const id of ARCADE_GAME_IDS) byId(`select-${id}`).addEventListener('click', () => selectGame(id));
   tempoAction.addEventListener('click', playTempo);
   memoryAction.addEventListener('click', playMemory);
   pads.forEach((pad, index) => pad.addEventListener('click', () => guessPad(index)));

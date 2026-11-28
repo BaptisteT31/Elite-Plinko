@@ -13,6 +13,8 @@
   <script src="src/records.js" defer></script>
   <script src="src/game.js" defer></script>
   <script src="src/interface.js" defer></script>
+  <script src="src/arcade-rules.js" defer></script>
+  <script src="src/arcade-extra.js" defer></script>
   <script src="src/arcade.js" defer></script>
 </head>
 <body>
@@ -117,11 +119,14 @@
         <p class="eyebrow">Elite / Salle de jeux</p>
         <h2 id="arcade-heading">Arcade</h2>
       </div>
-      <div class="arcade-picker" role="group" aria-label="Jeu d’arcade">
-        <button type="button" class="quiet-button" id="select-tempo" aria-pressed="true" aria-controls="tempo-game">01 Tempo</button>
-        <button type="button" class="quiet-button" id="select-memory" aria-pressed="false" aria-controls="memory-game">02 Mémo</button>
-      </div>
     </header>
+    <div class="arcade-picker" role="group" aria-label="Jeu d’arcade">
+      <button type="button" class="game-select" id="select-tempo" aria-pressed="true" aria-controls="tempo-game"><span>01</span> Tempo</button>
+      <button type="button" class="game-select" id="select-memory" aria-pressed="false" aria-controls="memory-game"><span>02</span> Mémo</button>
+      <button type="button" class="game-select" id="select-tower" aria-pressed="false" aria-controls="tower-game"><span>03</span> Tour</button>
+      <button type="button" class="game-select" id="select-fusion" aria-pressed="false" aria-controls="fusion-game"><span>04</span> Fusion</button>
+      <button type="button" class="game-select" id="select-escape" aria-pressed="false" aria-controls="escape-game"><span>05</span> Échappée</button>
+    </div>
 
     <section id="tempo-game" class="arcade-deck tempo-deck" aria-labelledby="tempo-title">
       <header class="deck-header">
@@ -166,6 +171,97 @@
       <footer class="deck-footer">
         <p id="memory-status" role="status">Observe les touches, puis rejoue la suite.</p>
         <button id="memory-action" class="primary-button" type="button">Jouer</button>
+      </footer>
+    </section>
+
+    <section id="tower-game" class="arcade-deck tower-deck" aria-labelledby="tower-title" hidden>
+      <header class="deck-header">
+        <h3 id="tower-title">Tour</h3>
+        <dl class="arcade-stats">
+          <div><dt>Étages</dt><dd id="tower-score">0</dd></div>
+          <div><dt>Largeur</dt><dd id="tower-width">100 %</dd></div>
+          <div><dt>Record</dt><dd id="tower-best">0</dd></div>
+        </dl>
+      </header>
+      <div id="tower-field" class="tower-field" aria-hidden="true">
+        <svg viewBox="0 0 560 340">
+          <defs>
+            <pattern id="tower-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a99aff" stroke-opacity=".16"/></pattern>
+            <linearGradient id="tower-sky" x2="0" y2="1"><stop stop-color="#161c38"/><stop offset="1" stop-color="#2a243f"/></linearGradient>
+          </defs>
+          <path fill="url(#tower-sky)" d="M0 0h560v340H0z"/>
+          <path fill="url(#tower-grid)" d="M0 0h560v340H0z"/>
+          <path d="M0 318v-76h43v28h29v-47h24v66h45v-41h26v70m230 0v-61h31v-43h24v64h33v-46h27v35h27v-21h21v72" fill="#131a34"/>
+          <path d="M0 318h560M25 330h72m355 0h83" fill="none" stroke="#a99aff" stroke-opacity=".45"/>
+          <path d="M50 62H29v196m481-196h21v196" fill="none" stroke="#a99aff" stroke-opacity=".35" stroke-dasharray="4 6"/>
+          <g id="tower-stack"></g>
+          <rect id="tower-guide" y="0" height="28" fill="none" stroke="#e7dcff" stroke-opacity=".55" stroke-dasharray="4 4"/>
+          <g id="tower-moving"><rect height="23" rx="2"/><rect x="0" y="0" height="4" rx="1" fill="#fff" opacity=".45"/></g>
+          <g id="tower-cut" hidden><rect height="23" rx="2" fill="#ff947d"/></g>
+        </svg>
+      </div>
+      <footer class="deck-footer">
+        <p id="tower-status" role="status">Superpose les étages. La partie qui dépasse tombe.</p>
+        <button id="tower-action" class="primary-button" type="button">Jouer</button>
+      </footer>
+    </section>
+
+    <section id="fusion-game" class="arcade-deck fusion-deck" aria-labelledby="fusion-title" hidden>
+      <header class="deck-header">
+        <h3 id="fusion-title">Fusion</h3>
+        <dl class="arcade-stats">
+          <div><dt>Coups</dt><dd id="fusion-moves">24</dd></div>
+          <div><dt>Tuile max.</dt><dd id="fusion-max">–</dd></div>
+          <div><dt>Score</dt><dd id="fusion-score">0</dd></div>
+          <div><dt>Record</dt><dd id="fusion-best">0</dd></div>
+        </dl>
+      </header>
+      <div class="fusion-field">
+        <div id="fusion-grid" class="fusion-grid" role="group" aria-label="Grille Fusion"></div>
+      </div>
+      <footer class="deck-footer">
+        <p id="fusion-status" role="status">24 coups pour combiner les tuiles voisines de même valeur.</p>
+        <button id="fusion-action" class="primary-button" type="button">Jouer</button>
+      </footer>
+    </section>
+
+    <section id="escape-game" class="arcade-deck escape-deck" aria-labelledby="escape-title" hidden>
+      <header class="deck-header">
+        <h3 id="escape-title">Échappée</h3>
+        <dl class="arcade-stats">
+          <div><dt>Portiques</dt><dd id="escape-score">0</dd></div>
+          <div><dt>Record</dt><dd id="escape-best">0</dd></div>
+        </dl>
+      </header>
+      <div class="escape-field">
+        <svg viewBox="0 0 540 300" aria-hidden="true">
+          <defs>
+            <pattern id="escape-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#4ef1cf" stroke-opacity=".15"/></pattern>
+            <pattern id="escape-hazard" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0h6v12H0z" fill="#ff8b78" opacity=".33"/></pattern>
+          </defs>
+          <path fill="url(#escape-grid)" d="M0 0h540v300H0z"/>
+          <path d="M90 0h360v300H90z" fill="#142631" stroke="#4d7781"/>
+          <path id="escape-dashes" d="M210 -36v360m120-360v360" stroke="#479fa0" stroke-width="2" stroke-dasharray="10 20" fill="none"/>
+          <path d="M90 244h360" stroke="#70f3d5" stroke-opacity=".45" stroke-dasharray="5 5"/>
+          <g id="escape-gate">
+            <g data-gate="0" transform="translate(90)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
+            <g data-gate="1" transform="translate(210)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
+            <g data-gate="2" transform="translate(330)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
+          </g>
+          <g id="escape-car">
+            <path d="M0 -17l17 27-11-3H-6l-11 3Z" fill="#70f3d5" stroke="#e2fff9" stroke-width="2"/>
+            <path d="M-4 12h8l-4 11z" fill="#ffd17b"/>
+          </g>
+        </svg>
+        <div class="escape-lanes" role="group" aria-label="Changer de voie">
+          <button type="button" data-lane="0" aria-label="Voie gauche" aria-pressed="false">Gauche</button>
+          <button type="button" data-lane="1" aria-label="Voie centrale" aria-pressed="true">Centre</button>
+          <button type="button" data-lane="2" aria-label="Voie droite" aria-pressed="false">Droite</button>
+        </div>
+      </div>
+      <footer class="deck-footer">
+        <p id="escape-status" role="status">Passe par la voie ouverte avant que le portique ne te rattrape.</p>
+        <button id="escape-action" class="primary-button" type="button">Jouer</button>
       </footer>
     </section>
   </main>
