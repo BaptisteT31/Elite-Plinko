@@ -1,0 +1,48 @@
+.arcade-picker:not(.casino-picker) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.casino-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#select-flight { --game-accent: #ffc589; }
+#select-roulette, #select-dice { --game-accent: #fde19e; }
+.casino-deck { --deck-accent: #f2cb83; --deck-line: #926d49; }
+.casino-picker .game-select { background: #302526; }
+.casino-balance { font-size: .83rem; color: #f3d4a2; }
+.casino-field { display: grid; place-items: center; height: 234px; position: relative; background: repeating-linear-gradient(45deg, #49714c22 0 1px, transparent 1px 16px), radial-gradient(ellipse, #245541, #102c26); border-block: 1px solid #789369; }
+.casino-wheel { position: relative; width: 182px; aspect-ratio: 1; border-radius: 50%; border: 6px solid #eec681; outline: 2px solid #8d603a; box-shadow: 0 5px 20px #0008; transition: transform .74s cubic-bezier(.15,.68,.26,1); }
+.casino-wheel::before { content: ""; position: absolute; inset: 31%; border-radius: 50%; background: radial-gradient(circle, #f7ce86 0 11%, #705033 12% 23%, #3a2c2b 24% 66%, #b38654 67%); }
+.casino-wheel span { position: absolute; left: 50%; top: 50%; width: 23px; text-align: center; color: white; font: 800 .71rem monospace; transform: translate(-50%,-50%) rotate(var(--angle)) translateY(-66px); }
+.has-wheel::after { content:""; position: absolute; left: calc(50% - 8px); top: 18px; border: 8px solid transparent; border-top: 17px solid #fff0b9; filter: drop-shadow(0 2px 2px #0008); }
+.casino-die { width: 112px; aspect-ratio: 1; border-radius: 14px; padding: 16px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; background: linear-gradient(140deg,#fff4dc,#d5ba90); box-shadow: inset 0 -7px 0 #82654a80, 0 8px 16px #0007; }
+.casino-die i { width: 13px; aspect-ratio: 1; border-radius: 50%; background: #862c42; visibility: hidden; }
+.casino-die[data-face="1"] i:nth-child(5), .casino-die[data-face="2"] i:is(:nth-child(1),:nth-child(9)), .casino-die[data-face="3"] i:is(:nth-child(1),:nth-child(5),:nth-child(9)), .casino-die[data-face="4"] i:is(:nth-child(1),:nth-child(3),:nth-child(7),:nth-child(9)), .casino-die[data-face="5"] i:is(:nth-child(1),:nth-child(3),:nth-child(5),:nth-child(7),:nth-child(9)), .casino-die[data-face="6"] i:not(:nth-child(3n + 2)) { visibility: visible; }
+.casino-die.is-rolling { animation: dice-roll .72s ease-out; }
+@keyframes dice-roll { 30% { transform: translateY(-26px) rotate(115deg) scale(.9); } 75% { transform: rotate(350deg); } 100% { transform: rotate(360deg); } }
+.casino-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px 0; }
+.casino-bets { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); flex: 1 1 270px; gap: 5px; }
+.casino-choice { flex-direction: column; gap: 2px; padding-inline: 5px; }
+.casino-choice small, .casino-note { color: var(--muted); font-size: .72rem; }
+.casino-note { margin: 9px 14px 0; }
+.casino-stake { font-size: .82rem; }
+.casino-stake select { color: inherit; background: #1b2a32; padding: 5px; }
+.flight-deck { --deck-accent: #ffc486; --deck-line: #865e75; }
+#flight-field { display: block; width: 100%; max-height: 340px; background: #243455; cursor: pointer; touch-action: manipulation; border-block: 1px solid var(--deck-line); }
+.flight-coin circle { fill: #ffc65b; stroke: #fff1a1; stroke-width: 2; }
+.flight-coin path { fill: none; stroke: #c57132; stroke-width: 2; }
+.flight-bomb circle { fill: #552d42; stroke: #ff9b91; stroke-width: 2; }
+.flight-bomb path { fill: none; stroke: #ffc089; stroke-width: 2; }
+.dig-deck { --deck-accent: #eec78b; --deck-line: #946d51; }
+.dig-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px; }
+.dig-site { display: grid; place-items: center; padding: 12px; border-block: 1px solid #906950; background: repeating-linear-gradient(120deg,#e1baa020 0 1px, transparent 1px 15px),#30252a; }
+.dig-grid { display: grid; grid-template: repeat(5,1fr) / repeat(5,1fr); width: min(100%,325px); aspect-ratio: 1; gap: 5px; }
+.dig-tile { background: repeating-linear-gradient(125deg,#ffffff24 0 2px,transparent 2px 9px), var(--material); border: 1px solid #fff4; border-bottom-width: 3px; border-radius: 4px; font-weight: 800; color: #fff1d9; text-shadow: 0 1px 2px #000; }
+.dig-tile[data-material="earth"] { --material: #855135; }
+.dig-tile[data-material="rock"] { --material: #586573; }
+.dig-tile[data-material="ice"] { --material: #287da2; }
+.dig-tile[data-material="glass"] { --material: #473662; }
+.dig-tile[data-material="open"] { background: #231d24; color: #ffe08f; }
+.dig-tile:not([data-damage="0"]):not([data-material="open"]) { background-blend-mode: soft-light; box-shadow: inset 0 0 9px #000b; }
+.board-frame[data-map="pyramid"] { --board-accent: #83dbed; }
+.board-frame[data-map="pyramid"] .reward-slots li { font-size: .65rem; }
+@media (max-width: 600px) {
+  .arcade-picker:not(.casino-picker) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .arcade-picker .game-select:nth-child(n) { grid-column: span 2; }
+  .casino-picker .game-select:nth-child(n) { grid-column: span 1; }
+}

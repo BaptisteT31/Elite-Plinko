@@ -53,18 +53,28 @@ test('a full board postpones a booster volley without losing any entries', () =>
   assert.ok(run('balls.length === MAX_BALLS + LAUNCH_POSITIONS.length'));
 });
 
-test('all modes, modifiers and maps keep seven slots with both gains and losses', () => {
+test('all payout schedules have the expected slot count and both gains and losses', () => {
   const run = game();
   for (const map of run('Object.keys(plinkoMaps)')) {
     for (const mode of ['classic', 'elite', 'jackpot']) {
       for (const modifier of ['stable', 'turbo', 'highRoller']) {
         run(`activeMap = '${map}'; activeMode = '${mode}'; activeModifier = '${modifier}'; loadMapLayout(); resetSession()`);
-        assert.ok(run('activeScores().length === 7 && Math.min(...activeScores()) < 0 && Math.max(...activeScores()) > 0'));
+        assert.ok(run('activeScores().length === (activeMap === "pyramid" ? PYRAMID_ROWS + 1 : 7) && Math.min(...activeScores()) < 0 && Math.max(...activeScores()) > 0'));
         assert.equal(run('scoreBall({ x: 0 }); diamonds'), run('activeScores()[0]'));
-        assert.equal(run('scoreBall({ x: WIDTH / 2 }); diamonds'), run('activeScores()[0] + activeScores()[3]'));
+        assert.equal(run('scoreBall({ x: WIDTH / 2 }); diamonds'), run('activeScores()[0] + activeScores()[Math.floor(activeScores().length / 2)]'));
       }
     }
   }
+});
+
+test('all 4096 pyramid paths produce the exact 12-bounce binomial distribution', () => {
+  const run = game();
+  const counts = run(`(() => {
+    const totals = Array(13).fill(0);
+    for (let bits = 0; bits < 4096; bits++) totals[Math.floor(pyramidPath(bits).at(-1) / (WIDTH / 13))]++;
+    return totals.join(',');
+  })()`);
+  assert.equal(counts, '1,12,66,220,495,792,924,792,495,220,66,12,1');
 });
 
 test('the new layouts score from every entry without trapping pieces', () => {
@@ -140,7 +150,7 @@ test('reset clears session upgrades and missions but preserves the best balance'
 });
 
 test('the page, stylesheet and scripts only reference existing local resources', () => {
-  for (const file of ['index.html', 'Elite-Plinko.html', 'src/styles.css', 'src/arcade.css', 'src/game-config.js', 'src/game.js']) {
+  for (const file of ['index.html', 'Elite-Plinko.html', 'src/styles.css', 'src/arcade.css', 'src/arcade-new.css', 'src/game-config.js', 'src/game.js']) {
     const source = read(file);
     const patterns = file.endsWith('.css')
       ? [/url\("([^"]+)"\)/g]

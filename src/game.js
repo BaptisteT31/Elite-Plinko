@@ -87,6 +87,7 @@ function rechargeSeconds() {
 }
 
 function activeScores() {
+  if (activeMap === 'pyramid') return pyramidScores;
   const base = scoreModes[activeMode].slice();
 
   if (activeModifier === 'stable') {
@@ -340,9 +341,10 @@ function preventObstacleStall(ball) {
 
 function scoreBall(ball) {
   ball.scored = true;
-  const slot = clamp(Math.floor(ball.x / REWARD_SLOT_WIDTH), 0, REWARD_SLOT_COUNT - 1);
+  const scores = activeScores();
+  const slot = clamp(Math.floor(ball.x / (WIDTH / scores.length)), 0, scores.length - 1);
   if (recordMapLanding(activeMap, slot)) renderMapMastery();
-  const delta = activeScores()[slot];
+  const delta = scores[slot];
   changeDiamonds(delta);
 
   if (delta > 0) {
@@ -363,6 +365,19 @@ function scoreBall(ball) {
 
 function update() {
   if (paused || isPlinkoInactive()) return;
+  if (activeMap === 'pyramid') {
+    const previousCount = balls.length;
+    balls.forEach(ball => {
+      ball.progress = Math.min(PYRAMID_ROWS, ball.progress + .075);
+      const i = Math.floor(ball.progress);
+      ball.y = ball.progress < 0 ? (ball.progress + 1) * 66 : 66 + ball.progress * 43;
+      if (i >= 0) ball.x = ball.path[i] + ((ball.path[i + 1] ?? ball.path[i]) - ball.path[i]) * (ball.progress - i);
+      if (i === PYRAMID_ROWS) scoreBall(ball);
+    });
+    balls = balls.filter(ball => !ball.scored);
+    if (balls.length !== previousCount) renderLaunchControls();
+    return;
+  }
 
   boosters.forEach(circle => {
     if (circle.scale > 1) {
@@ -487,6 +502,27 @@ function drawBoardBackdrop(tone, palette) {
 
 function draw() {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  if (activeMap === 'pyramid') {
+    ctx.fillStyle = '#102332';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    for (let row = 0; row < PYRAMID_ROWS; row++) {
+      for (let k = 0; k <= row; k++) {
+        ctx.fillStyle = '#c9e5ed';
+        ctx.beginPath();
+        ctx.arc(WIDTH / 2 + (2 * k - row) * WIDTH / (2 * (PYRAMID_ROWS + 1)), 66 + row * 43, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    balls.forEach(ball => {
+      ctx.fillStyle = '#f0ab57';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffdb8c';
+      ctx.stroke();
+    });
+    return;
+  }
   const tone = currentMap().tone;
   const palette = boardTones[tone];
   drawBoardBackdrop(tone, palette);
@@ -617,7 +653,7 @@ function dropBall(index = selectedEntry, options = {}) {
   const ballLimit = freeDrop ? MAX_BALLS + LAUNCH_POSITIONS.length : MAX_BALLS;
   if (paused || isPlinkoInactive() || (!freeDrop && coins <= 0) || balls.length >= ballLimit) return false;
 
-  const entryIndex = clamp(index, 0, LAUNCH_POSITIONS.length - 1);
+  const entryIndex = activeMap === 'pyramid' ? 2 : clamp(index, 0, LAUNCH_POSITIONS.length - 1);
   if (!freeDrop) {
     selectedEntry = entryIndex;
     sameSlotStreak = entryIndex === lastSlotDrop ? sameSlotStreak + 1 : 1;
@@ -629,6 +665,7 @@ function dropBall(index = selectedEntry, options = {}) {
   const speed = currentModifier().speed;
 
   balls.push({
+    ...(activeMap === 'pyramid' ? { path: pyramidPath(crypto.getRandomValues(new Uint16Array(1))[0]), progress: -1 } : {}),
     x: LAUNCH_POSITIONS[entryIndex],
     y: 0,
     vx: (Math.random() - .5) * .35 * speed,

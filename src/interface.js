@@ -30,18 +30,21 @@ const launchButtons = LAUNCH_POSITIONS.map((x, i) => {
   return button;
 });
 
-const rewardSlots = Array.from({ length: REWARD_SLOT_COUNT }, () => {
-  const slot = element('li');
-  byId('reward-slots').append(slot);
-  return slot;
-});
+let rewardSlots = [];
 
 function renderRewards() {
   const values = activeScores();
+  const container = byId('reward-slots');
+  if (values.length !== rewardSlots.length) {
+    rewardSlots = values.map(() => element('li'));
+    container.replaceChildren(...rewardSlots);
+    container.style.gridTemplateColumns = `repeat(${values.length}, minmax(0, 1fr))`;
+  }
   const min = Math.min(...values);
   const max = Math.max(...values);
   values.forEach((value, i) => {
-    rewardSlots[i].textContent = formatDelta(value);
+    rewardSlots[i].textContent = activeMap === 'pyramid' ? `×${1 + value / 2}` : formatDelta(value);
+    rewardSlots[i].title = `${formatDelta(value)} diamants`;
     rewardSlots[i].style.setProperty('--hue', 4 + (value - min) / (max - min || 1) * 126);
   });
 }
@@ -56,7 +59,8 @@ function flashReward(index) {
 function renderLaunchControls() {
   const disabled = paused || coins <= 0 || balls.length >= MAX_BALLS;
   launchButtons.forEach((button, index) => {
-    const selected = index === selectedEntry;
+    button.hidden = activeMap === 'pyramid' && index !== 2;
+    const selected = index === (activeMap === 'pyramid' ? 2 : selectedEntry);
     button.classList.toggle('is-selected', selected);
     if (selected) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
@@ -141,6 +145,10 @@ function renderMapMastery() {
     ['Remplir un booster', boosted ? '✓' : '0 / 1', boosted],
     ['Explorer les cases', `${visited} / ${REWARD_SLOT_COUNT}`, visited === REWARD_SLOT_COUNT]
   ];
+  if (activeMap === 'pyramid') {
+    goals.splice(1, 1);
+    goals[1] = ['Explorer les cases', `${visited} / ${PYRAMID_ROWS + 1}`, visited === PYRAMID_ROWS + 1];
+  }
   byId('mastery-list').replaceChildren(...goals.map(([label, value, complete]) => {
     const item = element('li', complete ? 'mission-item is-complete' : 'mission-item');
     const line = element('div');
@@ -152,7 +160,7 @@ function renderMapMastery() {
 
 function renderBoardHeading() {
   byId('map-name').textContent = currentMap().label;
-  byId('game-variant').textContent = `${modeLabel(activeMode)} · ${currentModifier().label}`;
+  byId('game-variant').textContent = activeMap === 'pyramid' ? '12 rebonds à 50/50' : `${modeLabel(activeMode)} · ${currentModifier().label}`;
   byId('board-frame').dataset.map = activeMap;
   renderMapMastery();
   renderRewards();

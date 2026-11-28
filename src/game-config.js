@@ -203,6 +203,12 @@ const plinkoMaps = {
       [{ x: 500, y: 365 }, { x: 449, y: 405 }, { x: 500, y: 451 }]
     ]
   },
+  pyramid: {
+    label: 'Pyramide',
+    description: 'Entrée centrale et 12 rebonds indépendants à 50/50. Barème fixe du centre aux bords.',
+    tone: 'pyramid',
+    pegs: [], boosters: [], bars: [], diamond: {}, triangles: []
+  },
   prism: {
     label: 'Prisme',
     description: 'Un cristal central sépare les chutes en deux routes symétriques.',
@@ -231,3 +237,13 @@ const plinkoMaps = {
 };
 
 const LAUNCH_POSITIONS = [WIDTH / 9, WIDTH * 3 / 10, WIDTH / 2, WIDTH - WIDTH * 3 / 10, WIDTH - WIDTH / 9];
+const PYRAMID_ROWS = 12;
+const pyramidScores = [64, 20, 6, 2, 0, -1, -1, -1, 0, 2, 6, 20, 64];
+
+function pyramidPath(bits) {
+  let rights = 0;
+  return Array.from({ length: PYRAMID_ROWS + 1 }, (_, row) => {
+    if (row) rights += (bits >> (row - 1)) & 1;
+    return WIDTH / 2 + (2 * rights - row) * WIDTH / (2 * (PYRAMID_ROWS + 1));
+  });
+}

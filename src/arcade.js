@@ -41,7 +41,8 @@
     if (id === selectedGame) return;
     games[selectedGame].reset();
     selectedGame = id;
-    for (const gameId of ARCADE_GAME_IDS) {
+    games[id].refresh?.();
+    for (const gameId of Object.keys(games)) {
       byId(`${gameId}-game`).hidden = gameId !== id;
       byId(`select-${gameId}`).setAttribute('aria-pressed', String(gameId === id));
     }
@@ -196,9 +197,13 @@
     memory: { reset: resetMemory },
     tower: createTowerGame(),
     fusion: createFusionGame(),
-    escape: createEscapeGame()
+    escape: createEscapeGame(),
+    flight: createFlightGame(),
+    dig: createDigGame(),
+    roulette: createCasinoGame('roulette'),
+    dice: createCasinoGame('dice')
   };
-  for (const id of ARCADE_GAME_IDS) byId(`select-${id}`).addEventListener('click', () => selectGame(id));
+  for (const id of Object.keys(games)) byId(`select-${id}`).addEventListener('click', () => selectGame(id));
   tempoAction.addEventListener('click', playTempo);
   memoryAction.addEventListener('click', playMemory);
   pads.forEach((pad, index) => pad.addEventListener('click', () => guessPad(index)));

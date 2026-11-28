@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/images/elite-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/styles.css">
   <link rel="stylesheet" href="src/arcade.css">
+  <link rel="stylesheet" href="src/arcade-new.css">
   <script src="src/game-config.js" defer></script>
   <script src="src/audio.js" defer></script>
   <script src="src/records.js" defer></script>
@@ -15,6 +16,7 @@
   <script src="src/interface.js" defer></script>
   <script src="src/arcade-rules.js" defer></script>
   <script src="src/arcade-extra.js" defer></script>
+  <script src="src/casino.js" defer></script>
   <script src="src/arcade.js" defer></script>
 </head>
 <body>
@@ -126,6 +128,12 @@
       <button type="button" class="game-select" id="select-tower" aria-pressed="false" aria-controls="tower-game"><span>03</span> Tour</button>
       <button type="button" class="game-select" id="select-fusion" aria-pressed="false" aria-controls="fusion-game"><span>04</span> Fusion</button>
       <button type="button" class="game-select" id="select-escape" aria-pressed="false" aria-controls="escape-game"><span>05</span> Échappée</button>
+      <button type="button" class="game-select" id="select-flight" aria-pressed="false" aria-controls="flight-game"><span>06</span> Voltige</button>
+      <button type="button" class="game-select" id="select-dig" aria-pressed="false" aria-controls="dig-game"><span>07</span> Fouilles</button>
+    </div>
+    <div class="arcade-picker casino-picker" role="group" aria-label="Casino fictif">
+      <button type="button" class="game-select" id="select-roulette" aria-pressed="false" aria-controls="roulette-game"><span>08</span> Roulette</button>
+      <button type="button" class="game-select" id="select-dice" aria-pressed="false" aria-controls="dice-game"><span>09</span> Dés</button>
     </div>
 
     <section id="tempo-game" class="arcade-deck tempo-deck" aria-labelledby="tempo-title">
@@ -258,6 +266,57 @@
         <button id="escape-action" class="primary-button" type="button">Jouer</button>
       </footer>
     </section>
+    <section id="flight-game" class="arcade-deck flight-deck" aria-labelledby="flight-title" hidden>
+      <header class="deck-header">
+        <h3 id="flight-title">Voltige</h3>
+        <dl class="arcade-stats">
+          <div><dt>Distance</dt><dd id="flight-score">0 m</dd></div>
+          <div><dt>Pièces</dt><dd id="flight-coins">0</dd></div>
+          <div><dt>Record</dt><dd id="flight-best">0 m</dd></div>
+        </dl>
+      </header>
+      <svg id="flight-field" viewBox="0 0 600 285" aria-hidden="true">
+        <defs><linearGradient id="flight-sky" x2="0" y2="1"><stop stop-color="#18355f"/><stop offset="1" stop-color="#ad697a"/></linearGradient></defs>
+        <path fill="url(#flight-sky)" d="M0 0h600v285H0z"/>
+        <circle cx="490" cy="68" r="29" fill="#ffd09b"/>
+        <path d="M29 115h100m-50 8h61m216-57h80m-155 64h70m63-6h113" stroke="#fff3d9" opacity=".27" stroke-width="3" stroke-linecap="round"/>
+        <path fill="#5b526c" d="M0 258l95-75 90 64 90-85 88 73 74-46 99 42 64-43v97H0Z"/>
+        <path fill="#293953" d="M0 256l108-24 110 33 82-32 95 22 82-26 123 24v32H0Z"/>
+        <path fill="#192940" d="M0 269h600v16H0z"/>
+        <g id="flight-items"></g>
+        <g id="flight-plane">
+          <path d="M-41-3h19m-25 10h25" stroke="#e7efff" opacity=".65" stroke-width="1.4"/>
+          <path d="M-23 1l-9-13h7L-9-3h16l-8-13h8L24-3l14 4-10 6H7l-9 10h-9L-5 7h-18Z" fill="#ffc27b" stroke="#fff1dd" stroke-width="1.3"/>
+          <path d="M15-3h8l9 4H18Z" fill="#2b536f"/>
+        </g>
+      </svg>
+      <footer class="deck-footer">
+        <p id="flight-status" role="status">Vise les pièces dorées et évite les bombes.</p>
+        <button id="flight-action" class="primary-button" type="button">Décoller</button>
+      </footer>
+    </section>
+    <section id="dig-game" class="arcade-deck dig-deck" aria-labelledby="dig-title" hidden>
+      <header class="deck-header">
+        <h3 id="dig-title">Fouilles</h3>
+        <dl class="arcade-stats">
+          <div><dt>Coups</dt><dd id="dig-energy">28</dd></div>
+          <div><dt>Score</dt><dd id="dig-score">0</dd></div>
+          <div><dt>Record</dt><dd id="dig-best">0</dd></div>
+        </dl>
+      </header>
+      <div id="dig-tools" class="dig-tools" role="group" aria-label="Outils">
+        <button type="button" class="quiet-button" data-tool="shovel">Pelle</button>
+        <button type="button" class="quiet-button" data-tool="pick">Pioche</button>
+        <button type="button" class="quiet-button" data-tool="heater">Chauffe</button>
+      </div>
+      <div class="dig-site"><div id="dig-grid" class="dig-grid" role="group" aria-label="Terrain de fouille"></div></div>
+      <footer class="deck-footer">
+        <p id="dig-status" role="status"></p>
+        <button id="dig-action" class="primary-button" type="button">Fouiller</button>
+      </footer>
+    </section>
+    <section id="roulette-game" class="arcade-deck casino-deck" aria-labelledby="roulette-title" hidden></section>
+    <section id="dice-game" class="arcade-deck casino-deck" aria-labelledby="dice-title" hidden></section>
   </main>
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">

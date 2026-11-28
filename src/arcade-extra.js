@@ -347,3 +347,222 @@ function createEscapeGame() {
   reset();
   return { reset };
 }
+
+function createDigGame() {
+  const materials = [
+    { id: 'earth', name: 'Terre', layers: 2, tool: 'shovel' },
+    { id: 'rock', name: 'Roche', layers: 3, tool: 'pick' },
+    { id: 'ice', name: 'Glace', layers: 3, tool: 'heater' },
+    { id: 'glass', name: 'Obsidienne', layers: 4, tool: 'pick' }
+  ];
+  const tools = { shovel: 'Pelle : efficace dans la terre.', pick: 'Pioche : efficace sur la roche et l’obsidienne.', heater: 'Chauffe : efficace sur la glace.' };
+  const finds = [['Ammonite', '◉', 2], ['Vase', '♜', 3], ['Pièce antique', '✺', 4], ['Quartz', '◆', 5], ['Saphir', '✦', 6], ['Masque doré', '▣', 8], ['Idole', '✧', 10]];
+  const panel = byId('dig-game');
+  const grid = byId('dig-grid');
+  const action = byId('dig-action');
+  const buttons = Array.from(panel.querySelectorAll('[data-tool]'));
+  const cells = Array.from({ length: 25 }, (_, index) => {
+    const tile = element('button', 'dig-tile');
+    tile.type = 'button';
+    tile.addEventListener('click', () => dig(index));
+    grid.append(tile);
+    return tile;
+  });
+  let field, score, energy, active, tool, found;
+
+  function render(message) {
+    byId('dig-score').textContent = score;
+    byId('dig-best').textContent = arcadeRecord('dig');
+    byId('dig-energy').textContent = energy;
+    byId('dig-status').textContent = message;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === tool)));
+    cells.forEach((button, index) => {
+      const { material, layers, treasure } = field[index];
+      button.dataset.material = layers ? material.id : 'open';
+      button.dataset.damage = String(material.layers - layers);
+      button.setAttribute('aria-disabled', String(!active || !layers));
+      button.setAttribute('aria-label', layers ? `Case ${index + 1} : ${material.name}, solidité ${layers}` : treasure?.[0] || 'Case vide');
+      button.textContent = layers ? layers : treasure?.[1] || '·';
+    });
+  }
+
+  function reset() {
+    field = Array.from({ length: 25 }, (_, i) => ({ material: materials[i % 4], layers: materials[i % 4].layers, treasure: null }));
+    energy = 28;
+    score = found = 0;
+    tool = 'shovel';
+    active = false;
+    action.textContent = 'Fouiller';
+    render('Choisis ton outil et creuse. Le chiffre indique la solidité restante.');
+  }
+
+  function start() {
+    reset();
+    const positions = Array.from({ length: 25 }, (_, i) => i);
+    for (let i = positions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [positions[i], positions[j]] = [positions[j], positions[i]];
+    }
+    field = field.map(() => {
+      const material = materials[Math.floor(Math.random() * materials.length)];
+      return { material, layers: material.layers, treasure: null };
+    });
+    finds.forEach((find, index) => { field[positions[index]].treasure = find; });
+    active = true;
+    action.textContent = 'Recommencer';
+    render(tools[tool]);
+  }
+
+  function dig(index) {
+    const cell = field[index];
+    if (!active || !cell.layers) return;
+    energy--;
+    cell.layers = Math.max(0, cell.layers - (cell.material.tool === tool ? 2 : 1));
+    let message = cell.layers ? `${cell.material.name} : ${cell.layers} de solidité.` : 'Case dégagée : rien ici.';
+    if (!cell.layers && cell.treasure) {
+      found++;
+      const [name, , points] = cell.treasure;
+      score += points;
+      recordArcadeScore('dig', score);
+      message = `${name} découverte · +${points}`;
+      playSound('score', .59);
+    }
+    if (!energy || found === finds.length) {
+      active = false;
+      action.textContent = 'Rejouer';
+      message += found === finds.length ? ' · Tous les trésors trouvés !' : ' · Plus de coups.';
+    }
+    render(message);
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    tool = button.dataset.tool;
+    render(tools[tool]);
+  }));
+  action.addEventListener('click', start);
+  reset();
+  return { reset };
+}
+
+function createFlightGame() {
+  const panel = byId('flight-game');
+  const field = byId('flight-field');
+  const plane = byId('flight-plane');
+  const objects = byId('flight-items');
+  const action = byId('flight-action');
+  const status = byId('flight-status');
+  const heightPattern = [137, 130, 145, 171, 144, 116, 150, 184];
+  const x = 112;
+  let state, y, vy, distance, coinCount, next, objectsInFlight, frame, last;
+
+  function drawItems() {
+    for (const item of objectsInFlight) item.node.setAttribute('transform', `translate(${item.x - distance} ${item.y})`);
+  }
+
+  function spawn(isBomb, worldX, altitude) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    node.setAttribute('class', isBomb ? 'flight-bomb' : 'flight-coin');
+    node.innerHTML = isBomb
+      ? '<circle r="12"/><path d="M4-10l6-6 4 4m-17 9 6 6m0-6-6 6"/>'
+      : '<circle r="10"/><path d="M0-5v10m-4-8h8m-8 6h8"/>';
+    objects.append(node);
+    objectsInFlight.push({ node, x: worldX, y: altitude, isBomb });
+  }
+
+  function fillTrack() {
+    while (340 + next * 202 < distance + 660) {
+      const pos = 340 + next * 202;
+      const altitude = heightPattern[next % heightPattern.length];
+      spawn(false, pos, altitude);
+      if (next >= 2 && next % 3 === 2) spawn(true, pos + 82, altitude - 25);
+      next++;
+    }
+  }
+
+  function draw() {
+    const tilt = Math.max(-18, Math.min(35, vy * .19));
+    plane.setAttribute('transform', `translate(${x} ${y}) rotate(${tilt})`);
+    byId('flight-score').textContent = `${Math.floor(distance / 5)} m`;
+    byId('flight-coins').textContent = coinCount;
+    byId('flight-best').textContent = `${arcadeRecord('flight')} m`;
+    drawItems();
+  }
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    objects.replaceChildren();
+    state = 'ready';
+    distance = next = coinCount = vy = 0;
+    y = 190;
+    last = null;
+    objectsInFlight = [];
+    fillTrack();
+    action.textContent = 'Décoller';
+    status.textContent = 'Vise les pièces dorées et évite les bombes.';
+    draw();
+  }
+
+  function tick(now) {
+    const dt = last === null ? 0 : Math.min(40, now - last) / 1000;
+    last = now;
+    distance += Math.min(175, 130 + distance / 220) * dt;
+    vy += 67 * dt;
+    y += vy * dt;
+    if (y < 30) { y = 30; vy = Math.max(0, vy); }
+    fillTrack();
+    objectsInFlight = objectsInFlight.filter(item => {
+      const dx = item.x - distance - x;
+      const hit = Math.abs(dx) < 26 && Math.abs(item.y - y) < 19;
+      if (!hit && dx > -155) return true;
+      item.node.remove();
+      if (hit) {
+        if (item.isBomb) {
+          vy = Math.max(vy, 170);
+          status.textContent = 'Bombe ! L’avion chute.';
+        } else {
+          vy = -54;
+          coinCount++;
+          playSound('score', .46);
+          status.textContent = 'Pièce prise : l’avion reprend de l’altitude.';
+        }
+      }
+      return false;
+    });
+    if (y >= 255) {
+      y = 255;
+      state = 'finished';
+      const best = recordArcadeScore('flight', Math.floor(distance / 5));
+      status.textContent = best ? 'Atterrissage · Nouveau record !' : 'Atterrissage.';
+      action.textContent = 'Rejouer';
+      draw();
+      return;
+    }
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function act() {
+    if (state === 'running') {
+      vy = Math.max(48, vy);
+      return;
+    }
+    reset();
+    state = 'running';
+    vy = -88;
+    action.textContent = 'Piquer';
+    status.textContent = 'Pique pour descendre vers une pièce ou éviter une bombe.';
+    frame = requestAnimationFrame(tick);
+  }
+
+  action.addEventListener('click', act);
+  field.addEventListener('click', act);
+  document.addEventListener('keydown', event => {
+    if (!arcadeIsActive(panel) || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowDown' || (event.key === ' ' && !event.target.closest?.('button'))) {
+      event.preventDefault();
+      act();
+    }
+  });
+  reset();
+  return { reset };
+}

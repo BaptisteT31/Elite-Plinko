@@ -14,11 +14,15 @@ Les réglages réunissent le plateau, le risque, le modificateur et le son. Appl
 - **Casino Classic** et **Vortex** : les plateaux historiques.
 - **La Forge** : quatre rampes en chicane et deux boosters décalés.
 - **Prisme** : un grand cristal central et deux routes symétriques.
+- **Pyramide** : une entrée et 12 tirages indépendants gauche/droite. Les 13 cases suivent une loi binomiale ; les gains en diamants sont indiqués au survol.
 - **Tempo** : six tirs de précision. Le curseur accélère et la cible rétrécit.
 - **Mémo** : reproduire une séquence de touches de plus en plus longue. Les touches **1 à 4** fonctionnent aussi au clavier.
 - **Tour** : poser les étages lorsque les blocs sont alignés. Chaque dépassement est découpé ; une pose parfaite conserve la largeur. Cliquer sur la scène ou appuyer sur **Espace** pour poser.
 - **Fusion** : combiner les groupes de tuiles identiques sur une grille 4 × 4. La gravité fait tomber les tuiles et remplit la grille. La partie s'arrête après 24 coups ou lorsqu'il n'y a plus de fusion possible.
 - **Échappée** : viser la voie libre de chaque portique. La vitesse augmente ; les **flèches**, les touches **1 à 3** et les boutons changent de voie.
+- **Voltige** : les pièces font remonter l'avion ; les bombes l'entraînent vers le sol. Cliquer ou utiliser la **flèche bas** pour piquer.
+- **Fouilles** : ouvrir des cases en 28 coups. La pelle travaille la terre, la pioche la roche et l'obsidienne, et la chauffe la glace.
+- **Roulette et Dés** : parier avec des jetons fictifs séparés, sans aucun achat. Les probabilités et les retours, mise incluse, sont affichés sur les paris.
 
 Les objectifs de maîtrise de chaque plateau et les records d'arcade sont enregistrés dans le navigateur. L'arcade utilise son propre score : elle ne coûte ni pièce ni diamant.
 

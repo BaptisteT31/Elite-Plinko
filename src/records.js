@@ -1,5 +1,5 @@
 const RECORDS_KEY = 'elitePlinkoRecordsV1';
-const ARCADE_GAME_IDS = ['tempo', 'memory', 'tower', 'fusion', 'escape'];
+const ARCADE_GAME_IDS = ['tempo', 'memory', 'tower', 'fusion', 'escape', 'flight', 'dig'];
 const gameRecords = readGameRecords();
 
 function readGameRecords() {
@@ -7,9 +7,9 @@ function readGameRecords() {
   try {
     saved = JSON.parse(localStorage.getItem(RECORDS_KEY) || '{}');
   } catch {}
-  const mask = (1 << REWARD_SLOT_COUNT) - 1;
   const maps = Object.fromEntries(Object.keys(plinkoMaps).map(id => {
     const record = saved?.maps?.[id];
+    const mask = (1 << (id === 'pyramid' ? PYRAMID_ROWS + 1 : REWARD_SLOT_COUNT)) - 1;
     return [id, { slots: (record?.slots | 0) & mask, boosted: record?.boosted === true }];
   }));
   const arcade = Object.fromEntries(ARCADE_GAME_IDS.map(id => {
@@ -46,8 +46,9 @@ function recordMapBooster(id) {
 
 function mapMastery(id) {
   const { slots, boosted } = gameRecords.maps[id];
-  const visited = Array.from({ length: REWARD_SLOT_COUNT }, (_, i) => (slots >> i) & 1).reduce((sum, bit) => sum + bit, 0);
-  return { visited, boosted, center: Boolean(slots & (1 << Math.floor(REWARD_SLOT_COUNT / 2))) };
+  const count = id === 'pyramid' ? PYRAMID_ROWS + 1 : REWARD_SLOT_COUNT;
+  const visited = Array.from({ length: count }, (_, i) => (slots >> i) & 1).reduce((sum, bit) => sum + bit, 0);
+  return { visited, boosted, center: Boolean(slots & (1 << Math.floor(count / 2))) };
 }
 
 function arcadeRecord(id) {
