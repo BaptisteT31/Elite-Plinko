@@ -503,17 +503,27 @@ function drawBoardBackdrop(tone, palette) {
 function draw() {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   if (activeMap === 'pyramid') {
-    ctx.fillStyle = '#102332';
+    ctx.fillStyle = '#10233293';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     for (let row = 0; row < PYRAMID_ROWS; row++) {
       for (let k = 0; k <= row; k++) {
-        ctx.fillStyle = '#c9e5ed';
+        const x = WIDTH / 2 + (2 * k - row) * WIDTH / (2 * (PYRAMID_ROWS + 1));
+        const y = 66 + row * 43;
+        ctx.fillStyle = '#091c26';
         ctx.beginPath();
-        ctx.arc(WIDTH / 2 + (2 * k - row) * WIDTH / (2 * (PYRAMID_ROWS + 1)), 66 + row * 43, 4, 0, Math.PI * 2);
+        ctx.arc(x, y + 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = patterns.peg || '#c9e5ed';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     balls.forEach(ball => {
+      if (coinImage.complete && coinImage.naturalWidth) {
+        ctx.drawImage(coinImage, ball.x - 11, ball.y - 11, 22, 22);
+        return;
+      }
       ctx.fillStyle = '#f0ab57';
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, 9, 0, Math.PI * 2);

@@ -364,6 +364,7 @@ function createDigGame() {
   const cells = Array.from({ length: 25 }, (_, index) => {
     const tile = element('button', 'dig-tile');
     tile.type = 'button';
+    tile.append(element('span', 'dig-mark'));
     tile.addEventListener('click', () => dig(index));
     grid.append(tile);
     return tile;
@@ -382,7 +383,8 @@ function createDigGame() {
       button.dataset.damage = String(material.layers - layers);
       button.setAttribute('aria-disabled', String(!active || !layers));
       button.setAttribute('aria-label', layers ? `Case ${index + 1} : ${material.name}, solidité ${layers}` : treasure?.[0] || 'Case vide');
-      button.textContent = layers ? layers : treasure?.[1] || '·';
+      button.dataset.treasure = String(!layers && Boolean(treasure));
+      button.firstElementChild.textContent = layers ? layers : treasure?.[1] || '·';
     });
   }
 
