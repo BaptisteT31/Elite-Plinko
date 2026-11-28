@@ -186,17 +186,11 @@
       <div id="tower-field" class="tower-field" aria-hidden="true">
         <svg viewBox="0 0 560 340">
           <defs>
-            <pattern id="tower-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a99aff" stroke-opacity=".16"/></pattern>
-            <linearGradient id="tower-sky" x2="0" y2="1"><stop stop-color="#161c38"/><stop offset="1" stop-color="#2a243f"/></linearGradient>
+            <linearGradient id="tower-block-light" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".35"/><stop offset=".37" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#171435" stop-opacity=".55"/></linearGradient>
           </defs>
-          <path fill="url(#tower-sky)" d="M0 0h560v340H0z"/>
-          <path fill="url(#tower-grid)" d="M0 0h560v340H0z"/>
-          <path d="M0 318v-76h43v28h29v-47h24v66h45v-41h26v70m230 0v-61h31v-43h24v64h33v-46h27v35h27v-21h21v72" fill="#131a34"/>
-          <path d="M0 318h560M25 330h72m355 0h83" fill="none" stroke="#a99aff" stroke-opacity=".45"/>
-          <path d="M50 62H29v196m481-196h21v196" fill="none" stroke="#a99aff" stroke-opacity=".35" stroke-dasharray="4 6"/>
           <g id="tower-stack"></g>
           <rect id="tower-guide" y="0" height="28" fill="none" stroke="#e7dcff" stroke-opacity=".55" stroke-dasharray="4 4"/>
-          <g id="tower-moving"><rect height="23" rx="2"/><rect x="0" y="0" height="4" rx="1" fill="#fff" opacity=".45"/></g>
+          <g id="tower-moving"><rect height="23" rx="3"/><rect height="23" rx="3" fill="url(#tower-block-light)"/><rect height="2" rx="1" fill="#fff" opacity=".75"/></g>
           <g id="tower-cut" hidden><rect height="23" rx="2" fill="#ff947d"/></g>
         </svg>
       </div>
@@ -236,21 +230,21 @@
       <div class="escape-field">
         <svg viewBox="0 0 540 300" aria-hidden="true">
           <defs>
-            <pattern id="escape-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#4ef1cf" stroke-opacity=".15"/></pattern>
             <pattern id="escape-hazard" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0h6v12H0z" fill="#ff8b78" opacity=".33"/></pattern>
+            <linearGradient id="ship-alloy" x2="0" y2="1"><stop stop-color="#e2fff5"/><stop offset=".5" stop-color="#54dabb"/><stop offset="1" stop-color="#297b91"/></linearGradient>
           </defs>
-          <path fill="url(#escape-grid)" d="M0 0h540v300H0z"/>
-          <path d="M90 0h360v300H90z" fill="#142631" stroke="#4d7781"/>
           <path id="escape-dashes" d="M210 -36v360m120-360v360" stroke="#479fa0" stroke-width="2" stroke-dasharray="10 20" fill="none"/>
-          <path d="M90 244h360" stroke="#70f3d5" stroke-opacity=".45" stroke-dasharray="5 5"/>
           <g id="escape-gate">
             <g data-gate="0" transform="translate(90)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
             <g data-gate="1" transform="translate(210)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
             <g data-gate="2" transform="translate(330)"><rect x="4" y="-11" width="112" height="22" rx="3"/><rect x="4" y="-11" width="112" height="22" rx="3" fill="url(#escape-hazard)"/></g>
           </g>
           <g id="escape-car">
-            <path d="M0 -17l17 27-11-3H-6l-11 3Z" fill="#70f3d5" stroke="#e2fff9" stroke-width="2"/>
-            <path d="M-4 12h8l-4 11z" fill="#ffd17b"/>
+            <path class="ship-thrust" d="M-8 9h16L0 33z" fill="#46e6e7" opacity=".65"/>
+            <path class="ship-thrust" d="M-4 10h8L0 26z" fill="#e3fff7"/>
+            <path d="M0-18l9 15 12 14-13-3H-8l-13 3 12-14Z" fill="url(#ship-alloy)" stroke="#defff5" stroke-width="1.5"/>
+            <path d="m0-11 5 12H-5Z" fill="#183850" stroke="#90fbe6" stroke-width="1"/>
+            <path d="M-16 8l7-7M16 8 9 1" stroke="#ffd17b" stroke-width="1.5"/>
           </g>
         </svg>
         <div class="escape-lanes" role="group" aria-label="Changer de voie">

@@ -27,8 +27,9 @@ function createTowerGame() {
     stack.replaceChildren();
     floors.forEach((floor, i) => {
       const y = 294 - i * 26;
-      arcadeSvgRect(stack, { x: floor.left, y, width: floor.width, height: 23, rx: 2, fill: floor.color });
-      arcadeSvgRect(stack, { x: floor.left, y, width: floor.width, height: 3, rx: 1, fill: '#fff', opacity: .24 });
+      arcadeSvgRect(stack, { x: floor.left, y, width: floor.width, height: 23, rx: 3, fill: floor.color });
+      arcadeSvgRect(stack, { x: floor.left, y, width: floor.width, height: 23, rx: 3, fill: 'url(#tower-block-light)' });
+      arcadeSvgRect(stack, { x: floor.left, y, width: floor.width, height: 2, rx: 1, fill: '#fff', opacity: .55 });
     });
     guide.setAttribute('x', support().left);
     guide.setAttribute('y', movingY() - 2);
@@ -42,6 +43,7 @@ function createTowerGame() {
   }
 
   function render(message, label) {
+    panel.dataset.phase = state;
     byId('tower-score').textContent = count;
     byId('tower-width').textContent = `${Math.round(support().width / towerBounds.width * 100)} %`;
     byId('tower-best').textContent = arcadeRecord('tower');
@@ -255,6 +257,7 @@ function createEscapeGame() {
   let score, state, lane, opening, elapsed, last, courseTime, frame, bestRun;
 
   function render(message, label) {
+    panel.dataset.phase = state;
     byId('escape-score').textContent = score;
     byId('escape-best').textContent = arcadeRecord('escape');
     byId('escape-status').textContent = message;

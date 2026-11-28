@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440">
+  <defs>
+    <radialGradient id="heat"><stop stop-color="#593a30"/><stop offset="1" stop-color="#1b1a22"/></radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#e2ad70" opacity=".15"/></pattern>
+  </defs>
+  <path d="M0 0h900v440H0z" fill="url(#heat)"/>
+  <path d="M0 0h900v440H0z" fill="url(#grid)"/>
+  <g id="conduit">
+    <path d="M0 43h155l58 60v234l-58 60H0" fill="#262029" stroke="#78533e" stroke-width="2"/>
+    <path d="M0 69h142l49 51v200l-49 51H0" fill="none" stroke="#cc8e55" opacity=".53"/>
+    <path d="M0 165h163l18 19v72l-18 19H0" fill="#1b1b22" stroke="#a46a46"/>
+    <path d="M0 201h145l19 19-19 19H0" fill="#44282c" stroke="#d08050"/>
+    <path d="M23 220h100m-82-8h25m25 16h22M31 110h21m11 0h21m11 0h21M31 330h21m11 0h21m11 0h21" fill="none" stroke="#ffbd72" stroke-width="3" opacity=".7"/>
+  </g>
+  <use href="#conduit" transform="translate(900) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300">
+  <defs>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#101923"/><stop offset="1" stop-color="#1b343f"/></linearGradient>
+    <pattern id="rails" width="90" height="38" patternUnits="userSpaceOnUse"><path d="M0 3h34l11 12h22l12 13h11" fill="none" stroke="#5398a5" opacity=".56"/><path d="M12 27h22m35-25h11" stroke="#eab178" opacity=".67" stroke-width="2"/></pattern>
+  </defs>
+  <path fill="#172532" d="M0 0h540v300H0z"/>
+  <path fill="url(#rails)" d="M0 0h90v300H0zm450 0h90v300h-90z"/>
+  <path fill="url(#road)" d="M90 0h360v300H90z"/>
+  <path fill="#2097a1" opacity=".13" d="M93 0h115v300H93zm239 0h115v300H332z"/>
+  <path d="M90 0v300m360-300v300" stroke="#47e0c9" stroke-width="7" opacity=".25"/>
+  <path d="M90 0v300m360-300v300" stroke="#7ff2dc" stroke-width="1.7" opacity=".86"/>
+  <path d="M98 0v300m344-300v300M0 244h540" stroke="#8affe5" opacity=".35" stroke-dasharray="3 6"/>
+  <path d="M111 266h77m43 0h77m43 0h77" stroke="#74f5d6" opacity=".32" stroke-width="2"/>
+</svg>

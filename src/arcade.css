@@ -166,8 +166,21 @@
 .deck-footer button:hover:not(:disabled) { filter: brightness(1.12); background: var(--deck-accent); }
 
 .tower-field, .fusion-field, .escape-field { border-block: 1px solid var(--deck-line); }
+.tower-deck, .fusion-deck, .escape-deck {
+  box-shadow: 0 18px 42px #0007, inset 0 1px 0 var(--deck-line);
+}
+.tower-deck .deck-header, .fusion-deck .deck-header, .escape-deck .deck-header {
+  background: linear-gradient(115deg, var(--deck-line), transparent 55%) #121f27;
+}
+.tower-deck .deck-header h3, .fusion-deck .deck-header h3, .escape-deck .deck-header h3 {
+  color: #fff5eb;
+  text-shadow: 0 2px 8px #10131c;
+}
+.tower-deck .deck-footer button, .fusion-deck .deck-footer button, .escape-deck .deck-footer button {
+  box-shadow: inset 0 1px 0 #fff7, inset 0 -3px 0 #0003, 0 4px 8px #0004;
+}
 .tower-field {
-  background: repeating-linear-gradient(130deg, #2b2a44 0 1px, transparent 1px 18px), #191c34;
+  background: repeating-linear-gradient(135deg, #847eb933 0 1px, transparent 1px 15px), #1b2037;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -177,11 +190,15 @@
   margin: auto;
   height: auto;
 }
+.tower-field svg { background: url("../assets/images/tower-skyline.svg") center / 100% 100%; }
+#tower-moving { filter: drop-shadow(0 0 5px #dacaff7a); }
+#tower-stack { filter: drop-shadow(0 3px 2px #100b2da0); }
+.tower-deck[data-phase="finished"] #tower-stack { animation: arcade-impact .42s ease-out; }
 .fusion-field {
   display: grid;
   place-items: center;
   padding: 14px;
-  background: repeating-linear-gradient(135deg, #624a332a 0 1px, transparent 1px 14px), #272424;
+  background: #272424 url("../assets/images/fusion-chamber.svg") center / cover;
 }
 .fusion-grid {
   width: min(100%, 350px);
@@ -190,18 +207,26 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: 6px;
+  outline: 1px solid #bd854e90;
+  outline-offset: 5px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 6px #1b181e, 0 10px 24px 6px #0c0f1799;
 }
 .fusion-tile {
   position: relative;
   min-width: 0;
   padding: 0;
-  border: 1px solid hsl(var(--tile-hue) 49% 44%);
+  border: 1px solid hsl(var(--tile-hue) 46% 55%);
   border-radius: 6px;
-  background: linear-gradient(150deg, hsl(var(--tile-hue) 42% 28%), hsl(var(--tile-hue) 40% 19%));
+  background:
+    linear-gradient(137deg, #fff2 0 16%, transparent 17% 78%, #0003 79%),
+    linear-gradient(155deg, hsl(var(--tile-hue) 56% 34%), hsl(var(--tile-hue) 43% 18%) 70%);
+  box-shadow: inset 0 2px 0 #fff3, inset 0 -3px 0 #0004;
   color: hsl(var(--tile-hue) 88% 89%);
   font: 800 1.35rem ui-monospace, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   font-size: var(--tile-font, 1.35rem);
+  text-shadow: 0 2px 2px #000a;
   touch-action: manipulation;
 }
 .fusion-tile[aria-disabled="true"] { cursor: default; }
@@ -213,13 +238,23 @@
   background: currentColor;
   opacity: .58;
 }
-.fusion-tile.is-linked { border-color: currentColor; filter: brightness(1.22); }
+.fusion-tile.is-linked { border-color: currentColor; box-shadow: inset 0 0 13px #ffdc8633; filter: brightness(1.3); }
 .fusion-tile.is-new { animation: tile-pulse .35s ease-out; }
-@keyframes tile-pulse { 35% { filter: brightness(1.55); } }
+@keyframes tile-pulse { 38% { transform: scale(.93); filter: brightness(1.7); } }
 .escape-field {
   background: repeating-linear-gradient(135deg, #1f3638 0 1px, transparent 1px 18px), #13262c;
 }
-#escape-gate [data-gate] rect:first-child { fill: #743e4b; stroke: #ff9d89; }
+.escape-field svg { background: url("../assets/images/escape-circuit.svg") center / 100% 100%; }
+#escape-gate { filter: drop-shadow(0 0 5px #ff725d6b); }
+#escape-gate [data-gate] rect:first-child { fill: #983d51; stroke: #ffc0a4; stroke-width: 1.4; }
+#escape-car { filter: drop-shadow(0 1px 6px #65ffdd88); }
+.escape-deck[data-phase="running"] .ship-thrust {
+  transform-origin: 0 10px;
+  animation: thrust .34s ease-in-out infinite alternate;
+}
+.escape-deck[data-phase="finished"] .escape-field svg { animation: arcade-impact .42s ease-out; }
+@keyframes thrust { to { transform: scaleY(.68); opacity: .68; } }
+@keyframes arcade-impact { 32% { filter: saturate(.67) brightness(.78); } }
 .escape-lanes {
   width: min(100%, 374px);
   margin: 0 auto;
